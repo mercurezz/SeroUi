@@ -1,6 +1,6 @@
 --[[
 	SeroUi
-	A minimal, square Roblox UI library with a neon-blue accent.
+	A minimal, square Roblox UI library with a neon-teal accent.
 
 	Client-side only. Load it with loadstring:
 
@@ -12,7 +12,6 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local TextService = game:GetService("TextService")
 local GuiService = game:GetService("GuiService")
 
 local LocalPlayer = Players.LocalPlayer
@@ -27,14 +26,14 @@ SeroUi.Version = "1.0.0"
 
 -- Layout constants. They mirror the tall, two-column reference layout.
 local TOPBAR_HEIGHT = 40
-local TABBAR_HEIGHT = 46
+local TABBAR_HEIGHT = 44
 local CONTENT_OFFSET = TOPBAR_HEIGHT + TABBAR_HEIGHT
 local MINIMIZED_HEIGHT = TOPBAR_HEIGHT
-local DEFAULT_WIDTH = 850
-local DEFAULT_HEIGHT = 680
+local DEFAULT_WIDTH = 780
+local DEFAULT_HEIGHT = 600
 
 local DefaultTheme = {
-	Accent = Color3.fromRGB(64, 156, 255),
+	Accent = Color3.fromRGB(77, 216, 208),
 	Background = Color3.fromRGB(18, 18, 20),
 	Surface = Color3.fromRGB(27, 27, 30),
 	SurfaceAlt = Color3.fromRGB(37, 37, 41),
@@ -57,7 +56,7 @@ SeroUi.Theme = DefaultTheme
 -- Convenience accent palettes. Pass one as the Theme option, or combine it
 -- with your own keys by copying the values into a new table.
 SeroUi.Palettes = {
-	Neon = { Accent = Color3.fromRGB(64, 156, 255) },
+	Neon = { Accent = Color3.fromRGB(77, 216, 208) },
 	Teal = { Accent = Color3.fromRGB(58, 224, 200) },
 	Cyan = { Accent = Color3.fromRGB(80, 200, 255) },
 	Mint = { Accent = Color3.fromRGB(120, 235, 170) },
@@ -155,10 +154,6 @@ local function formatNumber(value)
 	return text
 end
 
-local function measure(text, size, font)
-	return TextService:GetTextSize(text, size, font, Vector2.new(1000, 100)).X
-end
-
 -- A small programmatic brain mark, drawn with frames so no asset is required.
 local function createBrainIcon(theme, parent)
 	local container = create("Frame", {
@@ -227,30 +222,26 @@ local function buildToggle(ctx, parent, config)
 		Parent = parent,
 	})
 
-	local box = create("Frame", {
-		Size = UDim2.fromOffset(16, 16),
-		Position = UDim2.fromOffset(0, 4),
-		BackgroundColor3 = theme.SurfaceAlt,
+	local boxBorder = create("Frame", {
+		Size = UDim2.fromOffset(18, 18),
+		Position = UDim2.fromOffset(0, 3),
+		BackgroundColor3 = theme.Border,
 		BorderSizePixel = 0,
 		Parent = row,
 	})
 
-	local check = makeLabel(theme, {
-		Text = "✓",
-		Size = UDim2.fromScale(1, 1),
-		TextSize = 12,
-		Font = theme.FontBold,
-		TextColor3 = theme.Background,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		TextYAlignment = Enum.TextYAlignment.Center,
-		TextTransparency = value and 0 or 1,
-		Parent = box,
+	local box = create("Frame", {
+		Position = UDim2.fromOffset(1, 1),
+		Size = UDim2.new(1, -2, 1, -2),
+		BackgroundColor3 = theme.SurfaceAlt,
+		BorderSizePixel = 0,
+		Parent = boxBorder,
 	})
 
 	makeLabel(theme, {
 		Text = config.Text or "Toggle",
-		Position = UDim2.fromOffset(26, 0),
-		Size = UDim2.new(1, -26, 1, 0),
+		Position = UDim2.fromOffset(28, 0),
+		Size = UDim2.new(1, -28, 1, 0),
 		TextColor3 = theme.Text,
 		Parent = row,
 	})
@@ -261,9 +252,6 @@ local function buildToggle(ctx, parent, config)
 		local info = TweenInfo.new(animated and 0.15 or 0, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		TweenService:Create(box, info, {
 			BackgroundColor3 = value and theme.Accent or theme.SurfaceAlt,
-		}):Play()
-		TweenService:Create(check, info, {
-			TextTransparency = value and 0 or 1,
 		}):Play()
 	end
 
@@ -288,7 +276,7 @@ local function buildToggle(ctx, parent, config)
 	end)
 	row.MouseEnter:Connect(function()
 		if not value then
-			tween(box, { BackgroundColor3 = theme.Border }, 0.12):Play()
+			tween(box, { BackgroundColor3 = theme.Track }, 0.12):Play()
 		end
 	end)
 	row.MouseLeave:Connect(function()
@@ -1031,7 +1019,7 @@ local function createCard(ctx, parent, title)
 	rootLayout.Parent = frame
 
 	local header = create("Frame", {
-		Size = UDim2.new(1, 0, 0, 32),
+		Size = UDim2.new(1, 0, 0, 30),
 		BackgroundColor3 = theme.SurfaceAlt,
 		BorderSizePixel = 0,
 		LayoutOrder = 1,
@@ -1042,8 +1030,8 @@ local function createCard(ctx, parent, title)
 	local headerLine = create("Frame", {
 		Size = UDim2.new(1, 0, 0, 1),
 		Position = UDim2.new(0, 0, 1, -1),
-		BackgroundColor3 = theme.Border,
-		BackgroundTransparency = 0.3,
+		BackgroundColor3 = theme.Accent,
+		BackgroundTransparency = 0.35,
 		BorderSizePixel = 0,
 		Parent = header,
 	})
@@ -1070,10 +1058,10 @@ local function createCard(ctx, parent, title)
 	local bodyLayout = create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 12),
+		Padding = UDim.new(0, 10),
 	})
 	bodyLayout.Parent = body
-	addPadding(body, 14, 14, 14, 14)
+	addPadding(body, 12, 12, 12, 12)
 
 	return setmetatable({
 		Instance = frame,
@@ -1251,7 +1239,7 @@ function Window:SelectTab(target)
 		local active = candidate == tab
 		candidate.Content.Visible = active and not self._minimized
 		candidate._tabFrame.BackgroundTransparency = active and 0 or 1
-		candidate._button.BackgroundTransparency = active and 0 or 1
+		candidate._underline.Visible = active
 		candidate._label.TextColor3 = active and self.Theme.Text or self.Theme.TextMuted
 	end
 	tab.Content.CanvasPosition = Vector2.new(0, 0)
@@ -1259,6 +1247,17 @@ end
 
 function Window:GetActiveTab()
 	return self._activeTab
+end
+
+function Window:_layoutTabs()
+	local count = #self._tabs
+	if count == 0 then
+		return
+	end
+	local width = 1 / count
+	for _, candidate in ipairs(self._tabs) do
+		candidate._tabFrame.Size = UDim2.new(width, 0, 0, TABBAR_HEIGHT)
+	end
 end
 
 function Window:Tab(name)
@@ -1287,12 +1286,12 @@ function Window:Tab(name)
 		BorderSizePixel = 0,
 		Parent = content,
 	})
-	addPadding(columns, 14, 14, 12, 12)
+	addPadding(columns, 12, 12, 10, 10)
 
 	local columnsLayout = create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 12),
+		Padding = UDim.new(0, 10),
 		VerticalAlignment = Enum.VerticalAlignment.Top,
 	})
 	columnsLayout.Parent = columns
@@ -1310,7 +1309,7 @@ function Window:Tab(name)
 		local columnLayout = create("UIListLayout", {
 			FillDirection = Enum.FillDirection.Vertical,
 			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, 12),
+			Padding = UDim.new(0, 10),
 		})
 		columnLayout.Parent = column
 		columnFrames[index] = column
@@ -1322,11 +1321,10 @@ function Window:Tab(name)
 	self._ctx.connect(columns:GetPropertyChangedSignal("AbsoluteSize"), updateCanvas)
 	task.defer(updateCanvas)
 
-	local tabWidth = math.ceil(measure(name, 13, theme.FontMedium)) + 30
 	local tabFrame = create("Frame", {
 		Name = "TabButton",
-		Size = UDim2.fromOffset(tabWidth, 44),
-		BackgroundColor3 = theme.Border,
+		Size = UDim2.new(0, 90, 0, TABBAR_HEIGHT),
+		BackgroundColor3 = theme.Surface,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		LayoutOrder = tabIndex,
@@ -1335,16 +1333,13 @@ function Window:Tab(name)
 	corner(tabFrame, theme.CornerSmall)
 
 	local button = create("TextButton", {
-		Position = UDim2.fromOffset(1, 1),
-		Size = UDim2.new(1, -2, 1, -2),
-		BackgroundColor3 = theme.Surface,
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Text = "",
 		AutoButtonColor = false,
 		Parent = tabFrame,
 	})
-	corner(button, theme.CornerSmall)
 
 	local label = makeLabel(theme, {
 		Text = name,
@@ -1353,6 +1348,16 @@ function Window:Tab(name)
 		Font = theme.FontMedium,
 		TextColor3 = theme.TextMuted,
 		TextXAlignment = Enum.TextXAlignment.Center,
+		Parent = button,
+	})
+
+	local underline = create("Frame", {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, 0),
+		Size = UDim2.new(1, 0, 0, 2),
+		BackgroundColor3 = theme.Accent,
+		BorderSizePixel = 0,
+		Visible = false,
 		Parent = button,
 	})
 
@@ -1366,6 +1371,7 @@ function Window:Tab(name)
 		_tabFrame = tabFrame,
 		_button = button,
 		_label = label,
+		_underline = underline,
 	}, Tab)
 
 	button.Activated:Connect(function()
@@ -1383,6 +1389,7 @@ function Window:Tab(name)
 	end)
 
 	table.insert(self._tabs, tab)
+	self:_layoutTabs()
 	if #self._tabs == 1 then
 		self:SelectTab(tab)
 	end
@@ -1737,10 +1744,10 @@ function SeroUi.CreateWindow(config)
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 	})
 	tabLayout.Parent = tabbar
-	addPadding(tabbar, 0, 10, 0, 0)
+	addPadding(tabbar, 0, 0, 0, 0)
 
 	local tabbarLine = create("Frame", {
-		Position = UDim2.new(0, 0, 0, CONTENT_OFFSET - 1),
+		Position = UDim2.new(0, 0, 0, CONTENT_OFFSET),
 		Size = UDim2.new(1, 0, 0, 1),
 		BackgroundColor3 = theme.Border,
 		BorderSizePixel = 0,

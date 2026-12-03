@@ -11,10 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Installation is now loadstring-first: `loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()`
 - Moved the library to the repository root as a single `SeroUi.lua` file
 - Removed the Rojo project file and Rojo-specific setup
-- Toggles are now square checkboxes with a check mark
+- Toggles are now square checkboxes filled with the accent color, with no check mark
 - Square corners across the window, cards, tabs, inputs, and sliders
-- New default neon-blue accent on a dark-grey palette
-- Flush tab bar with a border-boxed active tab and a flat, borderless body
+- New default neon-teal accent on a dark-grey palette
+- Equal-width tab bar with an accent underline and a flat body
+- Smaller default window (780x600) and tighter card spacing
 - Removed the `Subtitle` option and all rendered version text
 - Restored `SeroUi.Version` as a non-rendered API value for script compatibility
 

@@ -24,7 +24,7 @@ local card = tab:Card("Settings")
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `Title` | `string` | `"SeroUi"` | Text in the title bar. |
-| `Size` | `Vector2` or `UDim2` | `(850, 680)` | Window size before scaling. Offset values only for `UDim2`. |
+| `Size` | `Vector2` or `UDim2` | `(780, 600)` | Window size before scaling. Offset values only for `UDim2`. |
 | `Theme` | `table?` | `nil` | Partial theme override merged over the default theme. |
 | `Scale` | `number` or `false` | automatic | Fixed UI scale, or `false` to disable scaling. |
 | `ToggleKey` | `Enum.KeyCode?` | `nil` | Key that shows or hides the window. |

@@ -1,17 +1,17 @@
 # Theming
 
-SeroUi ships with one square dark-grey theme and a neon-blue accent. Every color, font, and corner radius comes from a theme table, and each window can override any subset of it.
+SeroUi ships with one square dark-grey theme and a neon-teal accent. Every color, font, and corner radius comes from a theme table, and each window can override any subset of it.
 
 ## Default theme
 
 | Key | Default | Used for |
 | --- | --- | --- |
-| `Accent` | `#409CFF` | Slider fill, active tab border, enabled checkboxes, focus states |
+| `Accent` | `#4DD8D0` | Slider fill, active tab underline, card header line, enabled checkboxes, focus states |
 | `Background` | `#121214` | Window background |
 | `Surface` | `#1B1B1E` | Cards |
 | `SurfaceAlt` | `#252529` | Card headers, inputs, buttons |
 | `Header` | `#161618` | Title bar and tab bar |
-| `Border` | `#34343A` | Active tab outline, hover colors, and separator lines |
+| `Border` | `#34343A` | Checkbox outlines, hover colors, and window separator lines |
 | `Text` | `#EEEEF2` | Primary text |
 | `TextMuted` | `#9E9EA8` | Values, inactive tabs, descriptions |
 | `TextDim` | `#686872` | Placeholder text, unbound keys |
@@ -71,7 +71,7 @@ local window = SeroUi.CreateWindow({
 
 | Name | Color |
 | --- | --- |
-| `Neon` (default) | `Color3.fromRGB(64, 156, 255)` |
+| `Neon` (default) | `Color3.fromRGB(77, 216, 208)` |
 | `Teal` | `Color3.fromRGB(58, 224, 200)` |
 | `Cyan` | `Color3.fromRGB(80, 200, 255)` |
 | `Mint` | `Color3.fromRGB(120, 235, 170)` |

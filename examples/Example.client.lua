@@ -8,7 +8,7 @@ local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercur
 
 local window = SeroUi.CreateWindow({
 	Title = "SeroUi",
-	Size = Vector2.new(850, 680),
+	Size = Vector2.new(780, 600),
 	ToggleKey = Enum.KeyCode.RightShift,
 	-- Recolor any part of the interface with a partial theme:
 	-- Theme = {
