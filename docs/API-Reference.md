@@ -14,9 +14,8 @@ local card = tab:Card("Settings")
 
 | Member | Type | Description |
 | --- | --- | --- |
-| `SeroUi.Version` | `string` | Library version, currently `"1.0.0"`. |
 | `SeroUi.Theme` | `table` | The default theme table. Treat it as read-only. |
-| `SeroUi.Palettes` | `table` | Accent presets: `Teal`, `Cyan`, `Mint`, `Violet`, `Amber`, `Rose`. |
+| `SeroUi.Palettes` | `table` | Accent presets: `Neon`, `Teal`, `Cyan`, `Mint`, `Violet`, `Amber`, `Rose`. |
 | `SeroUi.CreateWindow(config)` | `function` | Creates a window. Returns a `Window`. |
 
 ### `SeroUi.CreateWindow(config)`
@@ -24,7 +23,6 @@ local card = tab:Card("Settings")
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `Title` | `string` | `"SeroUi"` | Text in the title bar. |
-| `Subtitle` | `string?` | `nil` | Right-aligned muted text in the title bar. |
 | `Size` | `Vector2` or `UDim2` | `(850, 680)` | Window size before scaling. Offset values only for `UDim2`. |
 | `Theme` | `table?` | `nil` | Partial theme override merged over the default theme. |
 | `Scale` | `number` or `false` | automatic | Fixed UI scale, or `false` to disable scaling. |

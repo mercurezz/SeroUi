@@ -11,9 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Installation is now loadstring-first: `loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()`
 - Moved the library to the repository root as a single `SeroUi.lua` file
 - Removed the Rojo project file and Rojo-specific setup
-- Toggles are now pill switches with an animated knob
-- Removed UIStroke outlines for a flatter look
-- Removed version text from examples and docs
+- Toggles are now square checkboxes with a check mark
+- Square corners across the window, cards, tabs, inputs, and sliders
+- New default neon-blue accent on a dark-grey palette
+- Flush tab bar with a border-boxed active tab and a flat, borderless body
+- Removed the `Subtitle` option and all version text from the UI and docs
 
 ## [1.0.0] - 2026-12-03
 

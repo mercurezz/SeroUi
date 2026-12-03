@@ -1,6 +1,6 @@
 --[[
 	SeroUi
-	A minimal, dark Roblox UI library with a teal accent.
+	A minimal, square Roblox UI library with a neon-blue accent.
 
 	Client-side only. Load it with loadstring:
 
@@ -22,8 +22,6 @@ end
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
 local SeroUi = {}
-SeroUi.Version = "1.0.0"
-
 -- Layout constants. They mirror the tall, two-column reference layout.
 local TOPBAR_HEIGHT = 40
 local TABBAR_HEIGHT = 46
@@ -33,22 +31,22 @@ local DEFAULT_WIDTH = 850
 local DEFAULT_HEIGHT = 680
 
 local DefaultTheme = {
-	Accent = Color3.fromRGB(58, 224, 200),
-	Background = Color3.fromRGB(13, 13, 13),
-	Surface = Color3.fromRGB(24, 24, 24),
-	SurfaceAlt = Color3.fromRGB(31, 31, 31),
-	Header = Color3.fromRGB(18, 18, 18),
-	Border = Color3.fromRGB(40, 40, 40),
-	Text = Color3.fromRGB(232, 232, 232),
-	TextMuted = Color3.fromRGB(150, 150, 150),
-	TextDim = Color3.fromRGB(105, 105, 105),
-	Track = Color3.fromRGB(45, 45, 45),
+	Accent = Color3.fromRGB(64, 156, 255),
+	Background = Color3.fromRGB(18, 18, 20),
+	Surface = Color3.fromRGB(27, 27, 30),
+	SurfaceAlt = Color3.fromRGB(37, 37, 41),
+	Header = Color3.fromRGB(22, 22, 24),
+	Border = Color3.fromRGB(52, 52, 58),
+	Text = Color3.fromRGB(238, 238, 242),
+	TextMuted = Color3.fromRGB(158, 158, 168),
+	TextDim = Color3.fromRGB(104, 104, 114),
+	Track = Color3.fromRGB(46, 46, 52),
 	Danger = Color3.fromRGB(235, 96, 96),
 	Font = Enum.Font.Gotham,
 	FontMedium = Enum.Font.GothamMedium,
 	FontBold = Enum.Font.GothamBold,
-	Corner = UDim.new(0, 6),
-	CornerSmall = UDim.new(0, 4),
+	Corner = UDim.new(0, 0),
+	CornerSmall = UDim.new(0, 0),
 }
 
 SeroUi.Theme = DefaultTheme
@@ -56,6 +54,7 @@ SeroUi.Theme = DefaultTheme
 -- Convenience accent palettes. Pass one as the Theme option, or combine it
 -- with your own keys by copying the values into a new table.
 SeroUi.Palettes = {
+	Neon = { Accent = Color3.fromRGB(64, 156, 255) },
 	Teal = { Accent = Color3.fromRGB(58, 224, 200) },
 	Cyan = { Accent = Color3.fromRGB(80, 200, 255) },
 	Mint = { Accent = Color3.fromRGB(120, 235, 170) },
@@ -225,29 +224,30 @@ local function buildToggle(ctx, parent, config)
 		Parent = parent,
 	})
 
-	local track = create("Frame", {
-		Size = UDim2.fromOffset(36, 20),
-		Position = UDim2.fromOffset(0, 2),
-		BackgroundColor3 = theme.Track,
+	local box = create("Frame", {
+		Size = UDim2.fromOffset(16, 16),
+		Position = UDim2.fromOffset(0, 4),
+		BackgroundColor3 = theme.SurfaceAlt,
 		BorderSizePixel = 0,
 		Parent = row,
 	})
-	corner(track, UDim.new(1, 0))
 
-	local knob = create("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(value and 0.74 or 0.26, 0, 0.5, 0),
-		Size = UDim2.fromOffset(14, 14),
-		BackgroundColor3 = theme.Text,
-		BorderSizePixel = 0,
-		Parent = track,
+	local check = makeLabel(theme, {
+		Text = "✓",
+		Size = UDim2.fromScale(1, 1),
+		TextSize = 12,
+		Font = theme.FontBold,
+		TextColor3 = theme.Background,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextYAlignment = Enum.TextYAlignment.Center,
+		TextTransparency = value and 0 or 1,
+		Parent = box,
 	})
-	corner(knob, UDim.new(1, 0))
 
 	makeLabel(theme, {
 		Text = config.Text or "Toggle",
-		Position = UDim2.fromOffset(48, 0),
-		Size = UDim2.new(1, -48, 1, 0),
+		Position = UDim2.fromOffset(26, 0),
+		Size = UDim2.new(1, -26, 1, 0),
 		TextColor3 = theme.Text,
 		Parent = row,
 	})
@@ -256,11 +256,11 @@ local function buildToggle(ctx, parent, config)
 
 	local function render(animated)
 		local info = TweenInfo.new(animated and 0.15 or 0, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		TweenService:Create(track, info, {
-			BackgroundColor3 = value and theme.Accent or theme.Track,
+		TweenService:Create(box, info, {
+			BackgroundColor3 = value and theme.Accent or theme.SurfaceAlt,
 		}):Play()
-		TweenService:Create(knob, info, {
-			Position = UDim2.new(value and 0.74 or 0.26, 0, 0.5, 0),
+		TweenService:Create(check, info, {
+			TextTransparency = value and 0 or 1,
 		}):Play()
 	end
 
@@ -285,12 +285,12 @@ local function buildToggle(ctx, parent, config)
 	end)
 	row.MouseEnter:Connect(function()
 		if not value then
-			tween(track, { BackgroundColor3 = theme.Border }, 0.12):Play()
+			tween(box, { BackgroundColor3 = theme.Border }, 0.12):Play()
 		end
 	end)
 	row.MouseLeave:Connect(function()
 		if not value then
-			tween(track, { BackgroundColor3 = theme.Track }, 0.12):Play()
+			tween(box, { BackgroundColor3 = theme.SurfaceAlt }, 0.12):Play()
 		end
 	end)
 
@@ -356,7 +356,7 @@ local function buildSlider(ctx, parent, config)
 		BorderSizePixel = 0,
 		Parent = frame,
 	})
-	corner(track, UDim.new(1, 0))
+	corner(track, theme.CornerSmall)
 
 	local fill = create("Frame", {
 		Size = UDim2.new(0, 0, 1, 0),
@@ -364,7 +364,7 @@ local function buildSlider(ctx, parent, config)
 		BorderSizePixel = 0,
 		Parent = track,
 	})
-	corner(fill, UDim.new(1, 0))
+	corner(fill, theme.CornerSmall)
 
 	local hitbox = create("TextButton", {
 		Position = UDim2.fromOffset(0, 20),
@@ -644,7 +644,6 @@ local function buildDropdown(ctx, parent, config)
 				ZIndex = 101,
 				Parent = popup,
 			})
-			corner(optionButton, UDim.new(0, 3))
 			local optionLabel = makeLabel(theme, {
 				Text = tostring(option),
 				Position = UDim2.fromOffset(8, 0),
@@ -1248,14 +1247,9 @@ function Window:SelectTab(target)
 	for _, candidate in ipairs(self._tabs) do
 		local active = candidate == tab
 		candidate.Content.Visible = active and not self._minimized
-		candidate._underline.Visible = active
+		candidate._tabFrame.BackgroundTransparency = active and 0 or 1
+		candidate._button.BackgroundTransparency = active and 0 or 1
 		candidate._label.TextColor3 = active and self.Theme.Text or self.Theme.TextMuted
-		if active then
-			candidate._button.BackgroundColor3 = self.Theme.Surface
-		end
-		tween(candidate._button, {
-			BackgroundTransparency = active and 0 or 1,
-		}, 0.15):Play()
 	end
 	tab.Content.CanvasPosition = Vector2.new(0, 0)
 end
@@ -1326,16 +1320,26 @@ function Window:Tab(name)
 	task.defer(updateCanvas)
 
 	local tabWidth = math.ceil(measure(name, 13, theme.FontMedium)) + 30
-	local button = create("TextButton", {
+	local tabFrame = create("Frame", {
 		Name = "TabButton",
 		Size = UDim2.fromOffset(tabWidth, 44),
+		BackgroundColor3 = theme.Border,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		LayoutOrder = tabIndex,
+		Parent = self._tabbar,
+	})
+	corner(tabFrame, theme.CornerSmall)
+
+	local button = create("TextButton", {
+		Position = UDim2.fromOffset(1, 1),
+		Size = UDim2.new(1, -2, 1, -2),
 		BackgroundColor3 = theme.Surface,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Text = "",
 		AutoButtonColor = false,
-		LayoutOrder = tabIndex,
-		Parent = self._tabbar,
+		Parent = tabFrame,
 	})
 	corner(button, theme.CornerSmall)
 
@@ -1349,17 +1353,6 @@ function Window:Tab(name)
 		Parent = button,
 	})
 
-	local underline = create("Frame", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -3),
-		Size = UDim2.fromOffset(math.max(12, tabWidth - 26), 2),
-		BackgroundColor3 = theme.Accent,
-		BorderSizePixel = 0,
-		Visible = false,
-		Parent = button,
-	})
-	corner(underline, UDim.new(1, 0))
-
 	local tab = setmetatable({
 		Name = name,
 		Window = self,
@@ -1367,9 +1360,9 @@ function Window:Tab(name)
 		_columns = columnFrames,
 		_columnCounts = { 0, 0 },
 		_ctx = self._ctx,
+		_tabFrame = tabFrame,
 		_button = button,
 		_label = label,
-		_underline = underline,
 	}, Tab)
 
 	button.Activated:Connect(function()
@@ -1613,7 +1606,7 @@ function SeroUi.CreateWindow(config)
 		BorderSizePixel = 0,
 		Parent = screenGui,
 	})
-	corner(root, UDim.new(0, 8))
+	corner(root, theme.Corner)
 	local uiScale = create("UIScale", {
 		Scale = initialScale,
 		Parent = root,
@@ -1655,7 +1648,7 @@ function SeroUi.CreateWindow(config)
 		BorderSizePixel = 0,
 		Parent = root,
 	})
-	corner(topbar, UDim.new(0, 8))
+	corner(topbar, theme.Corner)
 	create("Frame", {
 		Size = UDim2.new(1, 0, 0, 1),
 		Position = UDim2.new(0, 0, 1, -1),
@@ -1685,20 +1678,6 @@ function SeroUi.CreateWindow(config)
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = dragArea,
 	})
-
-	if config.Subtitle then
-		makeLabel(theme, {
-			Text = tostring(config.Subtitle),
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -10, 0.5, 0),
-			Size = UDim2.new(0, 200, 1, 0),
-			TextSize = 11,
-			TextColor3 = theme.TextDim,
-			TextXAlignment = Enum.TextXAlignment.Right,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			Parent = dragArea,
-		})
-	end
 
 	local function makeControlButton(text, xOffset, callback)
 		local button = create("TextButton", {
@@ -1751,11 +1730,11 @@ function SeroUi.CreateWindow(config)
 	local tabLayout = create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 2),
+		Padding = UDim.new(0, 0),
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 	})
 	tabLayout.Parent = tabbar
-	addPadding(tabbar, 10, 10, 0, 0)
+	addPadding(tabbar, 0, 10, 0, 0)
 
 	local tabbarLine = create("Frame", {
 		Position = UDim2.new(0, 0, 0, CONTENT_OFFSET - 1),

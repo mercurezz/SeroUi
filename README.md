@@ -1,6 +1,6 @@
 # SeroUi
 
-A minimal, dark Roblox UI library with a teal accent, two-column cards, and a floating dropdown system.
+A minimal, square Roblox UI library with a neon-blue accent, two-column cards, and a floating dropdown system.
 
 SeroUi is a pure interface library: it gives you the window, tabs, cards, and controls. It contains no game-specific features, exploits, or cheats.
 
@@ -27,9 +27,9 @@ local SeroUi = require(game:GetService("ReplicatedStorage"):WaitForChild("SeroUi
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│  ◉  SeroUi                                   play    - x │
+│  ◉  SeroUi                                          - x │
 ├──────────────────────────────────────────────────────────┤
-│  General   Visuals   Interface   Input   About           │
+│ [General]  Visuals  Interface  Input  About              │
 ├────────────────────────────┬─────────────────────────────┤
 │  Profile                   │  Startup                    │
 │  ▢ Enabled                 │  ▢ Open on join             │
@@ -42,9 +42,9 @@ local SeroUi = require(game:GetService("ReplicatedStorage"):WaitForChild("SeroUi
 
 ## Features
 
-- Tabs with an animated accent underline and horizontal scrolling; add as many tabs and sections as you need
+- Flush, square tabs with a border-boxed active tab and horizontal scrolling; add as many tabs and sections as you need
 - Two-column card layout that sizes itself to its contents
-- Six ready-made accent palettes plus full per-window theme overrides
+- Seven ready-made accent palettes plus full per-window theme overrides
 - Programmatic brain mark in the title bar, drawn without external assets
 - Toggle, slider, dropdown, text box, button, keybind, label, divider, and spacer
 - Floating dropdowns that render above the window and stay inside the viewport

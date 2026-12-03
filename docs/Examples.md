@@ -11,7 +11,6 @@ local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercur
 ```lua
 local window = SeroUi.CreateWindow({
 	Title = "My App",
-	Subtitle = "settings",
 	Size = Vector2.new(850, 680),
 	ToggleKey = Enum.KeyCode.RightShift,
 })

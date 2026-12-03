@@ -7,7 +7,6 @@ local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercur
 
 local window = SeroUi.CreateWindow({
 	Title = "Midnight",
-	Subtitle = "custom theme",
 	Size = Vector2.new(850, 680),
 	ToggleKey = Enum.KeyCode.RightShift,
 	Theme = {

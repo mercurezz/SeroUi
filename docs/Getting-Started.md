@@ -71,7 +71,7 @@ The first tab is selected automatically. The window can be dragged from its titl
 
 ```
 Window
-├── Topbar          title, subtitle, minimize and close buttons
+├── Topbar          title, minimize and close buttons
 ├── Tabbar          one button per tab
 └── Tab content     scrolling area with two card columns
     ├── Column 1

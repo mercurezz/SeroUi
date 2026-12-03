@@ -1,27 +1,27 @@
 # Theming
 
-SeroUi ships with one dark theme and a teal accent. Every color, font, and corner radius comes from a theme table, and each window can override any subset of it.
+SeroUi ships with one square dark-grey theme and a neon-blue accent. Every color, font, and corner radius comes from a theme table, and each window can override any subset of it.
 
 ## Default theme
 
 | Key | Default | Used for |
 | --- | --- | --- |
-| `Accent` | `#3AE0C8` | Slider fill, active tab underline, enabled toggles, focus states |
-| `Background` | `#0D0D0D` | Window background |
-| `Surface` | `#181818` | Cards and the active tab |
-| `SurfaceAlt` | `#1F1F1F` | Card headers, inputs, buttons |
-| `Header` | `#121212` | Title bar and tab bar |
-| `Border` | `#282828` | Window, card, and input outlines |
-| `Text` | `#E8E8E8` | Primary text |
-| `TextMuted` | `#969696` | Values, inactive tabs, descriptions |
-| `TextDim` | `#696969` | Placeholder text, unbound keys |
-| `Track` | `#2D2D2D` | Slider rails |
+| `Accent` | `#409CFF` | Slider fill, active tab border, enabled checkboxes, focus states |
+| `Background` | `#121214` | Window background |
+| `Surface` | `#1B1B1E` | Cards |
+| `SurfaceAlt` | `#252529` | Card headers, inputs, buttons |
+| `Header` | `#161618` | Title bar and tab bar |
+| `Border` | `#34343A` | Active tab outline, hover colors, and separator lines |
+| `Text` | `#EEEEF2` | Primary text |
+| `TextMuted` | `#9E9EA8` | Values, inactive tabs, descriptions |
+| `TextDim` | `#686872` | Placeholder text, unbound keys |
+| `Track` | `#2E2E34` | Slider rails and unchecked boxes |
 | `Danger` | `#EB6060` | Available for custom use |
 | `Font` | `Gotham` | Regular text |
 | `FontMedium` | `GothamMedium` | Titles and tabs |
 | `FontBold` | `GothamBold` | Dropdown chevron |
-| `Corner` | `UDim.new(0, 6)` | Cards and window |
-| `CornerSmall` | `UDim.new(0, 4)` | Inputs, buttons, tab buttons |
+| `Corner` | `UDim.new(0, 0)` | Cards, window, and notifications |
+| `CornerSmall` | `UDim.new(0, 0)` | Inputs, buttons, tabs, and slider ends |
 
 `SeroUi.Theme` exposes the default table so you can inspect it, but the recommended path is a per-window override:
 
@@ -71,7 +71,8 @@ local window = SeroUi.CreateWindow({
 
 | Name | Color |
 | --- | --- |
-| `Teal` (default) | `Color3.fromRGB(58, 224, 200)` |
+| `Neon` (default) | `Color3.fromRGB(64, 156, 255)` |
+| `Teal` | `Color3.fromRGB(58, 224, 200)` |
 | `Cyan` | `Color3.fromRGB(80, 200, 255)` |
 | `Mint` | `Color3.fromRGB(120, 235, 170)` |
 | `Violet` | `Color3.fromRGB(160, 130, 255)` |
@@ -103,14 +104,16 @@ Using a monospace font for every slot gives the interface a terminal look. Keep 
 
 ## Corner radius
 
+SeroUi is square by default: the window, cards, tabs, inputs, buttons, checkboxes, dropdowns, and slider ends all use `UDim.new(0, 0)`. To soften the whole interface, raise both corner values:
+
 ```lua
 Theme = {
-	Corner = UDim.new(0, 0),       -- sharp cards
-	CornerSmall = UDim.new(0, 0),  -- sharp inputs
+	Corner = UDim.new(0, 4),
+	CornerSmall = UDim.new(0, 3),
 }
 ```
 
-The window itself uses a fixed radius of `8`, and pills such as the slider fill use a full radius.
+`Corner` affects cards, the window, and notifications. `CornerSmall` affects inputs, buttons, tabs, dropdown popups, and slider ends.
 
 ## Notifications
 
