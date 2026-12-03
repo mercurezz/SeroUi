@@ -14,7 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Toggles are now square checkboxes filled with the accent color, with no check mark
 - Square corners across the window, cards, tabs, inputs, and sliders
 - New default neon-teal accent on a dark-grey palette
-- Equal-width tab bar with an accent underline and a flat body
+- Equal-width tab bar with an accent underline that scrolls horizontally when tabs overflow
 - Smaller default window (780x600) and tighter card spacing
 - Removed the `Subtitle` option and all rendered version text
 - Restored `SeroUi.Version` as a non-rendered API value for script compatibility

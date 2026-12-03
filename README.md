@@ -42,7 +42,7 @@ local SeroUi = require(game:GetService("ReplicatedStorage"):WaitForChild("SeroUi
 
 ## Features
 
-- Equal-width square tabs with an accent underline; add as many tabs and sections as you need
+- Equal-width square tabs with an accent underline that scroll horizontally once they stop fitting; add as many tabs and sections as you need
 - Two-column card layout that sizes itself to its contents
 - Seven ready-made accent palettes plus full per-window theme overrides
 - Programmatic brain mark in the title bar, drawn without external assets

@@ -26,8 +26,10 @@ SeroUi.Version = "1.0.0"
 
 -- Layout constants. They mirror the tall, two-column reference layout.
 local TOPBAR_HEIGHT = 40
-local TABBAR_HEIGHT = 44
+local TAB_HEIGHT = 44
+local TABBAR_HEIGHT = TAB_HEIGHT + 2
 local CONTENT_OFFSET = TOPBAR_HEIGHT + TABBAR_HEIGHT
+local MIN_TAB_WIDTH = 90
 local MINIMIZED_HEIGHT = TOPBAR_HEIGHT
 local DEFAULT_WIDTH = 780
 local DEFAULT_HEIGHT = 600
@@ -1243,6 +1245,26 @@ function Window:SelectTab(target)
 		candidate._label.TextColor3 = active and self.Theme.Text or self.Theme.TextMuted
 	end
 	tab.Content.CanvasPosition = Vector2.new(0, 0)
+
+	if self._tabsOverflow and self._tabbar then
+		local index = 1
+		for position, candidate in ipairs(self._tabs) do
+			if candidate == tab then
+				index = position
+				break
+			end
+		end
+		local viewWidth = self._size.X
+		local maxScroll = math.max(0, (#self._tabs * MIN_TAB_WIDTH) - viewWidth)
+		local left = (index - 1) * MIN_TAB_WIDTH
+		local right = left + MIN_TAB_WIDTH
+		local current = self._tabbar.CanvasPosition.X
+		if left < current then
+			self._tabbar.CanvasPosition = Vector2.new(left, 0)
+		elseif right > current + viewWidth then
+			self._tabbar.CanvasPosition = Vector2.new(math.clamp(right - viewWidth, 0, maxScroll), 0)
+		end
+	end
 end
 
 function Window:GetActiveTab()
@@ -1254,9 +1276,28 @@ function Window:_layoutTabs()
 	if count == 0 then
 		return
 	end
-	local width = 1 / count
+
+	local available = self._size and self._size.X or 0
+	if available <= 0 then
+		available = self._tabbar and self._tabbar.AbsoluteSize.X or MIN_TAB_WIDTH * count
+	end
+
+	-- Fill the row when the tabs fit. Once they stop fitting, keep every tab
+	-- at a readable width and let the tab bar scroll horizontally.
+	local fillWidth = available / count
+	local overflowing = fillWidth < MIN_TAB_WIDTH
+	self._tabsOverflow = overflowing
+
+	if not overflowing then
+		self._tabbar.CanvasPosition = Vector2.new(0, 0)
+	end
+
 	for _, candidate in ipairs(self._tabs) do
-		candidate._tabFrame.Size = UDim2.new(width, 0, 0, TABBAR_HEIGHT)
+		if overflowing then
+			candidate._tabFrame.Size = UDim2.fromOffset(MIN_TAB_WIDTH, TAB_HEIGHT)
+		else
+			candidate._tabFrame.Size = UDim2.new(1 / count, 0, 0, TAB_HEIGHT)
+		end
 	end
 end
 
@@ -1323,7 +1364,7 @@ function Window:Tab(name)
 
 	local tabFrame = create("Frame", {
 		Name = "TabButton",
-		Size = UDim2.new(0, 90, 0, TABBAR_HEIGHT),
+		Size = UDim2.new(0, MIN_TAB_WIDTH, 0, TAB_HEIGHT),
 		BackgroundColor3 = theme.Surface,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -1353,7 +1394,7 @@ function Window:Tab(name)
 
 	local underline = create("Frame", {
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 0, 1, 0),
+		Position = UDim2.new(0, 0, 1, -1),
 		Size = UDim2.new(1, 0, 0, 2),
 		BackgroundColor3 = theme.Accent,
 		BorderSizePixel = 0,
@@ -1730,7 +1771,9 @@ function SeroUi.CreateWindow(config)
 		Size = UDim2.new(1, 0, 0, TABBAR_HEIGHT),
 		BackgroundColor3 = theme.Header,
 		BorderSizePixel = 0,
-		ScrollBarThickness = 0,
+		ScrollBarThickness = 2,
+		ScrollBarImageColor3 = theme.Border,
+		ScrollBarImageTransparency = 0.1,
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		CanvasSize = UDim2.new(0, 0, 0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
@@ -1756,6 +1799,26 @@ function SeroUi.CreateWindow(config)
 
 	self._tabbar = tabbar
 	self._tabbarLine = tabbarLine
+
+	ctx.connect(tabbar:GetPropertyChangedSignal("AbsoluteSize"), function()
+		self:_layoutTabs()
+	end)
+
+	-- Mouse wheel scrolls the tab row when it overflows its width.
+	ctx.connect(UserInputService.InputChanged, function(input)
+		if input.UserInputType ~= Enum.UserInputType.MouseWheel or not self._tabsOverflow then
+			return
+		end
+		local mouse = UserInputService:GetMouseLocation()
+		local origin = tabbar.AbsolutePosition
+		local extent = tabbar.AbsoluteSize
+		if mouse.X < origin.X or mouse.X > origin.X + extent.X or mouse.Y < origin.Y or mouse.Y > origin.Y + extent.Y then
+			return
+		end
+		local maxScroll = math.max(0, (#self._tabs * MIN_TAB_WIDTH) - self._size.X)
+		local nextX = math.clamp(tabbar.CanvasPosition.X - input.Position.Z * 50, 0, maxScroll)
+		tabbar.CanvasPosition = Vector2.new(nextX, 0)
+	end)
 
 	local dragging = false
 	local dragStart
