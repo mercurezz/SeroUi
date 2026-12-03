@@ -103,6 +103,37 @@ extra:Toggle({ Text = "Show FOV" })
 extra:Slider({ Text = "FOV", Min = 50, Max = 120, Default = 70 })
 ```
 
+## Detached panels outside the window
+
+`window:DetachedPanel` creates a panel that floats on its own, separate from the window and its tabs. It stays visible when the window is minimized or hidden, and keybinds still fire.
+
+```lua
+local hud = window:DetachedPanel({
+	Title = "Quick Actions",
+	Width = 260,
+	Height = 210,
+	Position = Vector2.new(40, 120),
+})
+
+local aim = hud:Toggle({ Text = "Aim Assist", Default = true })
+hud:Slider({ Text = "Smoothing", Min = 0, Max = 100, Default = 45, Suffix = "%" })
+hud:Button({
+	Text = "Reset",
+	Callback = function()
+		window:Notify({ Title = "Reset", Text = "Settings restored." })
+	end,
+})
+
+aim:SetKeybind(Enum.KeyCode.F)
+
+-- Hide, move, or remove it from code.
+hud:SetVisible(false)
+hud:SetPosition(Vector2.new(300, 80))
+-- hud:Destroy()
+```
+
+Drag the header to move it and the bottom-right arrow to resize it. Pass `Closable = false` to keep the header but remove the close button, or `Draggable = false` to pin it in place. `window:FloatingPanel` and `window:MiniPanel` are aliases for the same method.
+
 ## Live camera FOV
 
 ```lua

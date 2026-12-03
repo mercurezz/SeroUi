@@ -48,6 +48,35 @@ Automatic scale is `clamp(min(viewportWidth / 1000, viewportHeight / 680), 0.7, 
 
 Creates a tab and its button. Returns a `Tab`. The first tab is selected automatically.
 
+#### `window:DetachedPanel(config)`
+
+Creates a mini panel that floats outside the window, parented to the window's `ScreenGui` instead of a tab. It keeps working while the window is minimized or hidden. Aliases: `window:FloatingPanel` and `window:MiniPanel`.
+
+```lua
+local hud = window:DetachedPanel({
+	Title = "Quick Actions",
+	Width = 260,
+	Height = 200,
+	Position = Vector2.new(40, 120),
+})
+
+hud:Toggle({ Text = "Aim Assist", Default = true })
+hud:Button({ Text = "Reset", Callback = function() end })
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Title` | `string` | `"Panel"` | Header text. |
+| `Width` | `number` | `280` | Initial width in pixels. |
+| `Height` | `number` | `220` | Initial height in pixels. |
+| `Position` | `Vector2` or `UDim2?` | beside the window | Initial screen position. Clamped to the viewport. |
+| `Draggable` | `boolean` | `true` | Drag the header to move the panel. |
+| `Closable` | `boolean` | `true` | Show a close button in the header. |
+| `OnClose` | `function?` | hides panel | Called when the close button is pressed. |
+| `ZIndex` | `number` | `8` | Draw order inside the screen GUI. |
+
+Detached panels return the same `Panel` object as `tab:Panel`, including all control builders, `SetSize`, `ResetSize`, the resize arrow, and right-click keybinds. Use `SetPosition`, `SetVisible`, `IsVisible`, and `Destroy` to manage them.
+
 #### `window:SelectTab(target)`
 
 Selects a tab by name (`string`) or by tab object. Does nothing for unknown tabs.
@@ -201,8 +230,12 @@ Panels expose the same control builders as cards:
 | `panel:SetTitle(title)` | `nil` |
 | `panel:SetSize(width, height)` | `nil` |
 | `panel:ResetSize()` | `nil` |
+| `panel:SetPosition(x, y)` | `nil` |
+| `panel:SetVisible(visible)` | `nil` |
+| `panel:IsVisible()` | `boolean` |
+| `panel:Destroy()` | `nil` |
 
-`SetSize` accepts either value; pass `nil` to leave a dimension unchanged. `ResetSize` restores full width and the initial height.
+`SetSize` accepts either value; pass `nil` to leave a dimension unchanged. `ResetSize` restores the initial size. `SetPosition` accepts a `Vector2`, a `UDim2`, or an `x, y` pair. These methods are mainly useful on detached panels.
 
 ### Keybinds on panel controls
 

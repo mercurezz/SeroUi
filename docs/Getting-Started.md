@@ -123,6 +123,30 @@ nested:Toggle({ Text = "Enabled" })
 
 Panels support every card control: `Toggle`, `Slider`, `Dropdown`, `TextBox`, `Button`, `Keybind`, `Label`, `Divider`, and `Space`. They also have `SetTitle`, `SetSize`, and `ResetSize`.
 
+### Detached panels
+
+`window:DetachedPanel(config)` floats a panel outside the window instead of inside a tab. It is parented to the window's `ScreenGui`, so it stays on screen and keeps its keybinds working while the window is minimized or hidden. The header is draggable and the close button hides the panel.
+
+```lua
+local hud = window:DetachedPanel({
+	Title = "Quick Actions",
+	Width = 260,
+	Height = 200,
+	Position = Vector2.new(40, 120),
+})
+
+hud:Toggle({ Text = "Aim Assist", Default = true })
+hud:Slider({ Text = "Smoothing", Min = 0, Max = 100, Default = 45, Suffix = "%" })
+hud:Button({
+	Text = "Reset",
+	Callback = function()
+		window:Notify({ Title = "Reset" })
+	end,
+})
+```
+
+Detached panels take the same controls and resize arrow as tab panels. `window:FloatingPanel` and `window:MiniPanel` are aliases. Use `hud:SetPosition(x, y)`, `hud:SetVisible(bool)`, `hud:IsVisible()`, and `hud:Destroy()` to manage one from code. Pass `Draggable = false` or `Closable = false` to remove the header drag or close button.
+
 ### Right-click keybinds
 
 Right-click a toggle or button inside a panel to open the keybind menu, choose **Set keybind**, then press a key. The key is displayed on the control. Bindings work even while the window is hidden:

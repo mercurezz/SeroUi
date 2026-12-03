@@ -46,6 +46,7 @@ local SeroUi = require(game:GetService("ReplicatedStorage"):WaitForChild("SeroUi
 - Two-column card layout that sizes itself to its contents
 - Separate mini panels with their own toggles, sliders, text boxes, dropdowns, buttons, and labels, a scrollable body, and a bottom-right resize arrow
 - Right-click a toggle or button inside a panel to bind a key; the bound key appears on the control and works while the window is hidden
+- Detached mini panels that float outside the window with their own drag handle, close button, controls, and resize arrow
 - Seven ready-made accent palettes plus full per-window theme overrides
 - Programmatic brain mark in the title bar, drawn without external assets
 - Toggle, slider, dropdown, text box, button, keybind, label, divider, and spacer
@@ -119,6 +120,18 @@ combat:Button({
 })
 
 -- Right-click any toggle or button in a panel to assign a key to it.
+
+-- Detached panels float outside the window, so they keep working while the
+-- window is minimized or hidden. They are draggable and closable by default.
+local hud = window:DetachedPanel({ Title = "Quick Actions", Width = 260, Height = 200 })
+hud:Toggle({ Text = "Aim Assist", Default = true })
+hud:Slider({ Text = "Smoothing", Min = 0, Max = 100, Default = 45, Suffix = "%" })
+hud:Button({
+	Text = "Reset",
+	Callback = function()
+		window:Notify({ Title = "Reset" })
+	end,
+})
 ```
 
 Run [`examples/Example.client.lua`](examples/Example.client.lua) for a full showcase of every component, including custom keybinds and themes. See [`examples/CustomTheme.client.lua`](examples/CustomTheme.client.lua) for a violet-on-navy palette.
@@ -131,6 +144,7 @@ Run [`examples/Example.client.lua`](examples/Example.client.lua) for a full show
 | `tab:Card(title)` | `Card` | Creates a card. Pass `{ Title = "...", Column = 1 }` for manual placement. |
 | `tab:Section(title)` | `Card` | Alias for `tab:Card`. |
 | `tab:Panel(config)` | `Panel` | Creates a separate resizable mini panel that can hold its own controls. |
+| `window:DetachedPanel(config)` | `Panel` | Creates a floating mini panel outside the window. Aliases: `FloatingPanel`, `MiniPanel`. |
 | `panel:Toggle(config)` | `Control` | Toggle inside a mini panel. Keybind-ready by default. |
 | `panel:Slider(config)` | `Control` | Slider inside a mini panel. |
 | `panel:TextBox(config)` | `Control` | Text input inside a mini panel. |

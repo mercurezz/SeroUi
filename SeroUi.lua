@@ -1519,22 +1519,40 @@ Panel.__index = Panel
 
 local PANEL_HEADER_HEIGHT = 28
 
-local function createPanel(ctx, parent, config)
+local function createPanel(ctx, parent, config, options)
+	options = options or {}
 	local theme = ctx.theme
-	local height = type(config.Height) == "number" and math.max(config.Height, 80) or 170
+	local floating = options.floating == true
+
+	local function getScale()
+		if options.scale then
+			return options.scale
+		end
+		return ctx.getScale and ctx.getScale() or 1
+	end
+
+	local height = type(config.Height) == "number" and math.max(config.Height, 80) or (floating and 220 or 170)
+	local width = type(config.Width) == "number" and math.max(config.Width, 120) or nil
+	local position = options.position
+	if position and typeof(position) == "UDim2" then
+		position = Vector2.new(position.X.Offset, position.Y.Offset)
+	end
 
 	local frame = create("Frame", {
-		Size = UDim2.new(1, 0, 0, height),
+		Size = floating and UDim2.fromOffset(width or 280, height)
+			or (width and UDim2.fromOffset(width, height) or UDim2.new(1, 0, 0, height)),
+		Position = position and UDim2.fromOffset(position.X, position.Y) or nil,
 		BackgroundColor3 = theme.Surface,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
-		LayoutOrder = config.LayoutOrder or 0,
+		LayoutOrder = floating and 0 or (config.LayoutOrder or 0),
+		ZIndex = options.zIndex,
 		Parent = parent,
 	})
-	if type(config.Width) == "number" then
-		frame.Size = UDim2.fromOffset(math.max(config.Width, 120), height)
-	end
 	corner(frame, theme.Corner)
+
+	local draggable = options.draggable == true
+	local closable = options.closable == true
 
 	local header = create("Frame", {
 		Size = UDim2.new(1, 0, 0, PANEL_HEADER_HEIGHT),
@@ -1553,16 +1571,64 @@ local function createPanel(ctx, parent, config)
 		Parent = header,
 	})
 
+	local dragArea
+	local titleParent = header
+	if draggable then
+		dragArea = create("TextButton", {
+			Size = UDim2.new(1, closable and -28 or 0, 1, 0),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Text = "",
+			AutoButtonColor = false,
+			Parent = header,
+		})
+		titleParent = dragArea
+	end
+
 	local titleLabel = makeLabel(theme, {
 		Text = config.Title or config.Text or "Panel",
 		Position = UDim2.fromOffset(10, 0),
-		Size = UDim2.new(1, -28, 1, 0),
+		Size = UDim2.new(1, draggable and -12 or (closable and -34 or -20), 1, 0),
 		TextSize = 12,
 		Font = theme.FontMedium,
 		TextColor3 = theme.Text,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = header,
+		Parent = titleParent,
 	})
+
+	if closable then
+		local closeButton = create("TextButton", {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, 0, 0, 0),
+			Size = UDim2.fromOffset(28, PANEL_HEADER_HEIGHT),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Text = "",
+			AutoButtonColor = false,
+			Parent = header,
+		})
+		local closeLabel = makeLabel(theme, {
+			Text = "x",
+			Size = UDim2.fromScale(1, 1),
+			TextSize = 12,
+			TextColor3 = theme.TextMuted,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			Parent = closeButton,
+		})
+		closeButton.MouseEnter:Connect(function()
+			closeLabel.TextColor3 = theme.Danger
+		end)
+		closeButton.MouseLeave:Connect(function()
+			closeLabel.TextColor3 = theme.TextMuted
+		end)
+		closeButton.Activated:Connect(function()
+			if options.OnClose then
+				task.spawn(options.OnClose)
+			else
+				frame.Visible = false
+			end
+		end)
+	end
 
 	local body = create("ScrollingFrame", {
 		Position = UDim2.fromOffset(0, PANEL_HEADER_HEIGHT),
@@ -1593,7 +1659,51 @@ local function createPanel(ctx, parent, config)
 		_ctx = ctx,
 		_order = 0,
 		_config = config,
+		_floating = floating,
+		_resetSize = frame.Size,
 	}, Panel)
+
+	if draggable and dragArea then
+		local dragging = false
+		local dragStart
+		local startPosition
+
+		dragArea.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
+				dragging = true
+				dragStart = UserInputService:GetMouseLocation()
+				startPosition = Vector2.new(frame.Position.X.Offset, frame.Position.Y.Offset)
+			end
+		end)
+
+		ctx.connect(UserInputService.InputChanged, function(input)
+			if not dragging then
+				return
+			end
+			if input.UserInputType ~= Enum.UserInputType.MouseMovement
+				and input.UserInputType ~= Enum.UserInputType.Touch
+			then
+				return
+			end
+			local mouse = UserInputService:GetMouseLocation()
+			local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+			local width = frame.AbsoluteSize.X
+			local height = frame.AbsoluteSize.Y
+			local x = math.clamp(startPosition.X + (mouse.X - dragStart.X), 0, math.max(0, viewport.X - width))
+			local y = math.clamp(startPosition.Y + (mouse.Y - dragStart.Y), 0, math.max(0, viewport.Y - height))
+			frame.Position = UDim2.fromOffset(x, y)
+		end)
+
+		ctx.connect(UserInputService.InputEnded, function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
+				dragging = false
+			end
+		end)
+	end
 
 	-- Bottom-right arrow. Drag it to resize this panel independently.
 	if config.Resizable ~= false then
@@ -1654,8 +1764,8 @@ local function createPanel(ctx, parent, config)
 				return
 			end
 
-			local scale = ctx.getScale and ctx.getScale() or 1
-			scale = math.max(scale, 0.01)
+			local scale = math.max(getScale(), 0.01)
+			local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
 
 			local mouse = UserInputService:GetMouseLocation()
 			local deltaX = (mouse.X - startMouse.X) / scale
@@ -1663,12 +1773,25 @@ local function createPanel(ctx, parent, config)
 
 			local minWidth = config.MinWidth or 160
 			local minHeight = config.MinHeight or 80
-			local maxWidth = config.MaxWidth or (parent.AbsoluteSize.X / scale)
-			local maxHeight = config.MaxHeight or 900
+			local maxWidth
+			if config.MaxWidth then
+				maxWidth = config.MaxWidth
+			elseif floating then
+				maxWidth = viewport.X - 8
+			else
+				maxWidth = parent.AbsoluteSize.X / scale
+			end
+			local maxHeight = config.MaxHeight or (floating and (viewport.Y - 8) or 900)
 
 			local width = math.clamp(startSize.X / scale + deltaX, minWidth, math.max(minWidth, maxWidth))
 			local newHeight = math.clamp(startSize.Y / scale + deltaY, minHeight, maxHeight)
 			frame.Size = UDim2.fromOffset(width, newHeight)
+
+			if floating then
+				local x = math.clamp(frame.Position.X.Offset, 0, math.max(0, viewport.X - width))
+				local y = math.clamp(frame.Position.Y.Offset, 0, math.max(0, viewport.Y - newHeight))
+				frame.Position = UDim2.fromOffset(x, y)
+			end
 		end)
 
 		ctx.connect(UserInputService.InputEnded, function(input)
@@ -1745,7 +1868,35 @@ function Panel:SetSize(width, height)
 end
 
 function Panel:ResetSize()
-	self.Instance.Size = UDim2.new(1, 0, 0, math.max(self._config.Height or 170, 80))
+	if self._resetSize then
+		self.Instance.Size = self._resetSize
+	else
+		self.Instance.Size = UDim2.new(1, 0, 0, math.max(self._config.Height or 170, 80))
+	end
+end
+
+function Panel:SetPosition(x, y)
+	if typeof(x) == "Vector2" then
+		self.Instance.Position = UDim2.fromOffset(x.X, x.Y)
+	elseif typeof(x) == "UDim2" then
+		self.Instance.Position = x
+	else
+		self.Instance.Position = UDim2.fromOffset(x or 0, y or 0)
+	end
+end
+
+function Panel:SetVisible(visible)
+	self.Instance.Visible = visible ~= false
+end
+
+function Panel:IsVisible()
+	return self.Instance.Visible
+end
+
+function Panel:Destroy()
+	if self.Instance then
+		self.Instance:Destroy()
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -1968,6 +2119,57 @@ function Window:_layoutTabs()
 		end
 	end
 end
+
+function Window:DetachedPanel(config)
+	if type(config) == "string" then
+		config = { Title = config }
+	end
+	config = config or {}
+
+	local width = type(config.Width) == "number" and math.max(config.Width, 120) or 280
+	local height = type(config.Height) == "number" and math.max(config.Height, 80) or 220
+
+	local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+	local rootPosition = self._root.AbsolutePosition
+	local rootSize = self._root.AbsoluteSize
+
+	local position = config.Position
+	if typeof(position) == "UDim2" then
+		position = Vector2.new(position.X.Offset, position.Y.Offset)
+	elseif typeof(position) ~= "Vector2" then
+		position = nil
+	end
+
+	if not position then
+		local x = rootPosition.X + rootSize.X + 12
+		if x + width > viewport.X - 8 then
+			x = rootPosition.X + 12
+		end
+		if x + width > viewport.X - 8 then
+			x = math.max(8, viewport.X - width - 8)
+		end
+		local y = math.clamp(rootPosition.Y + 20, 8, math.max(8, viewport.Y - height - 8))
+		position = Vector2.new(x, y)
+	end
+
+	position = Vector2.new(
+		math.clamp(position.X, 0, math.max(0, viewport.X - width)),
+		math.clamp(position.Y, 0, math.max(0, viewport.Y - height))
+	)
+
+	return createPanel(self._ctx, self._gui, config, {
+		floating = true,
+		draggable = config.Draggable ~= false,
+		closable = config.Closable ~= false,
+		scale = 1,
+		position = position,
+		zIndex = config.ZIndex or 8,
+		OnClose = config.OnClose,
+	})
+end
+
+Window.FloatingPanel = Window.DetachedPanel
+Window.MiniPanel = Window.DetachedPanel
 
 function Window:Tab(name)
 	name = tostring(name or ("Tab " .. (#self._tabs + 1)))

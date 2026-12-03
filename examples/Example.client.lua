@@ -205,6 +205,48 @@ combatPanel:Label({
 	Text = "Drag the arrow in the bottom-right corner to resize this panel. Right-click the toggle or button to bind a key.",
 })
 
+-------------------------------------------------------------------------------
+-- Detached panel
+-------------------------------------------------------------------------------
+
+-- Detached panels float outside the window. They stay on screen when the
+-- window is minimized and their keybinds keep working.
+local quickPanel = window:DetachedPanel({
+	Title = "Quick Actions",
+	Width = 250,
+	Height = 200,
+	Position = Vector2.new(40, 140),
+})
+
+quickPanel:Toggle({
+	Text = "Aim Assist",
+	Default = true,
+	Flag = "detached_aim",
+})
+
+quickPanel:Slider({
+	Text = "Smoothing",
+	Min = 0,
+	Max = 100,
+	Default = 45,
+	Suffix = "%",
+	Flag = "detached_smoothing",
+})
+
+quickPanel:Button({
+	Text = "Notify",
+	Callback = function()
+		window:Notify({
+			Title = "Detached panel",
+			Text = "Drag the header to move me, or the corner arrow to resize.",
+		})
+	end,
+})
+
+quickPanel:Label({
+	Text = "This panel lives outside the window. Close it with the x, or call :SetVisible(false).",
+})
+
 --------------------------------------------------------------------------------
 -- Interface
 --------------------------------------------------------------------------------
