@@ -22,6 +22,9 @@ end
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
 local SeroUi = {}
+-- Kept for scripts that read it; never rendered by the library.
+SeroUi.Version = "1.0.0"
+
 -- Layout constants. They mirror the tall, two-column reference layout.
 local TOPBAR_HEIGHT = 40
 local TABBAR_HEIGHT = 46

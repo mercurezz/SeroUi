@@ -15,7 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Square corners across the window, cards, tabs, inputs, and sliders
 - New default neon-blue accent on a dark-grey palette
 - Flush tab bar with a border-boxed active tab and a flat, borderless body
-- Removed the `Subtitle` option and all version text from the UI and docs
+- Removed the `Subtitle` option and all rendered version text
+- Restored `SeroUi.Version` as a non-rendered API value for script compatibility
 
 ## [1.0.0] - 2026-12-03
 

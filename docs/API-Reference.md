@@ -14,6 +14,7 @@ local card = tab:Card("Settings")
 
 | Member | Type | Description |
 | --- | --- | --- |
+| `SeroUi.Version` | `string` | Library version string. Not rendered anywhere in the UI. |
 | `SeroUi.Theme` | `table` | The default theme table. Treat it as read-only. |
 | `SeroUi.Palettes` | `table` | Accent presets: `Neon`, `Teal`, `Cyan`, `Mint`, `Violet`, `Amber`, `Rose`. |
 | `SeroUi.CreateWindow(config)` | `function` | Creates a window. Returns a `Window`. |
