@@ -11,6 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Installation is now loadstring-first: `loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()`
 - Moved the library to the repository root as a single `SeroUi.lua` file
 - Removed the Rojo project file and Rojo-specific setup
+- Toggles are now pill switches with an animated knob
+- Removed UIStroke outlines for a flatter look
+- Removed version text from examples and docs
 
 ## [1.0.0] - 2026-12-03
 

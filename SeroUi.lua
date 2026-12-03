@@ -1,5 +1,5 @@
 --[[
-	SeroUi v1.0.0
+	SeroUi
 	A minimal, dark Roblox UI library with a teal accent.
 
 	Client-side only. Load it with loadstring:
@@ -79,15 +79,6 @@ end
 local function corner(parent, radius)
 	local instance = Instance.new("UICorner")
 	instance.CornerRadius = radius or UDim.new(0, 6)
-	instance.Parent = parent
-	return instance
-end
-
-local function addStroke(parent, color, thickness)
-	local instance = Instance.new("UIStroke")
-	instance.Color = color
-	instance.Thickness = thickness or 1
-	instance.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	instance.Parent = parent
 	return instance
 end
@@ -234,31 +225,29 @@ local function buildToggle(ctx, parent, config)
 		Parent = parent,
 	})
 
-	local box = create("Frame", {
-		Size = UDim2.fromOffset(16, 16),
-		Position = UDim2.fromOffset(0, 4),
-		BackgroundColor3 = theme.SurfaceAlt,
+	local track = create("Frame", {
+		Size = UDim2.fromOffset(36, 20),
+		Position = UDim2.fromOffset(0, 2),
+		BackgroundColor3 = theme.Track,
 		BorderSizePixel = 0,
 		Parent = row,
 	})
-	corner(box, UDim.new(0, 3))
-	local boxStroke = addStroke(box, theme.Border, 1)
+	corner(track, UDim.new(1, 0))
 
-	local dot = create("Frame", {
+	local knob = create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(6, 6),
-		BackgroundColor3 = theme.Background,
-		BackgroundTransparency = 1,
+		Position = UDim2.new(value and 0.74 or 0.26, 0, 0.5, 0),
+		Size = UDim2.fromOffset(14, 14),
+		BackgroundColor3 = theme.Text,
 		BorderSizePixel = 0,
-		Parent = box,
+		Parent = track,
 	})
-	corner(dot, UDim.new(1, 0))
+	corner(knob, UDim.new(1, 0))
 
 	makeLabel(theme, {
 		Text = config.Text or "Toggle",
-		Position = UDim2.fromOffset(26, 0),
-		Size = UDim2.new(1, -26, 1, 0),
+		Position = UDim2.fromOffset(48, 0),
+		Size = UDim2.new(1, -48, 1, 0),
 		TextColor3 = theme.Text,
 		Parent = row,
 	})
@@ -267,14 +256,11 @@ local function buildToggle(ctx, parent, config)
 
 	local function render(animated)
 		local info = TweenInfo.new(animated and 0.15 or 0, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		TweenService:Create(box, info, {
-			BackgroundColor3 = value and theme.Accent or theme.SurfaceAlt,
+		TweenService:Create(track, info, {
+			BackgroundColor3 = value and theme.Accent or theme.Track,
 		}):Play()
-		TweenService:Create(boxStroke, info, {
-			Color = value and theme.Accent or theme.Border,
-		}):Play()
-		TweenService:Create(dot, info, {
-			BackgroundTransparency = value and 0 or 1,
+		TweenService:Create(knob, info, {
+			Position = UDim2.new(value and 0.74 or 0.26, 0, 0.5, 0),
 		}):Play()
 	end
 
@@ -298,10 +284,14 @@ local function buildToggle(ctx, parent, config)
 		set(not value)
 	end)
 	row.MouseEnter:Connect(function()
-		tween(boxStroke, { Color = value and theme.Accent or theme.TextDim }, 0.12):Play()
+		if not value then
+			tween(track, { BackgroundColor3 = theme.Border }, 0.12):Play()
+		end
 	end)
 	row.MouseLeave:Connect(function()
-		tween(boxStroke, { Color = value and theme.Accent or theme.Border }, 0.12):Play()
+		if not value then
+			tween(track, { BackgroundColor3 = theme.Track }, 0.12):Play()
+		end
 	end)
 
 	render(false)
@@ -520,7 +510,6 @@ local function buildDropdown(ctx, parent, config)
 		Parent = frame,
 	})
 	corner(button, theme.CornerSmall)
-	local buttonStroke = addStroke(button, theme.Border, 1)
 
 	local selectedLabel = makeLabel(theme, {
 		Text = tostring(value),
@@ -620,7 +609,6 @@ local function buildDropdown(ctx, parent, config)
 			ZIndex = 100,
 		})
 		corner(popup, theme.CornerSmall)
-		addStroke(popup, theme.Border, 1)
 		addPadding(popup, 4, 4, 4, 4)
 
 		-- A full-screen invisible button under the popup closes it on any
@@ -689,10 +677,10 @@ local function buildDropdown(ctx, parent, config)
 		end
 	end)
 	button.MouseEnter:Connect(function()
-		tween(buttonStroke, { Color = theme.TextDim }, 0.12):Play()
+		tween(button, { BackgroundColor3 = theme.Surface }, 0.12):Play()
 	end)
 	button.MouseLeave:Connect(function()
-		tween(buttonStroke, { Color = theme.Border }, 0.12):Play()
+		tween(button, { BackgroundColor3 = theme.SurfaceAlt }, 0.12):Play()
 	end)
 
 	local control = {
@@ -724,7 +712,6 @@ local function buildButton(ctx, parent, config)
 		Parent = parent,
 	})
 	corner(button, theme.CornerSmall)
-	local buttonStroke = addStroke(button, theme.Border, 1)
 
 	local label = makeLabel(theme, {
 		Text = config.Text or "Button",
@@ -737,12 +724,10 @@ local function buildButton(ctx, parent, config)
 
 	button.MouseEnter:Connect(function()
 		tween(button, { BackgroundColor3 = theme.Surface }, 0.12):Play()
-		tween(buttonStroke, { Color = theme.Accent }, 0.12):Play()
 		label.TextColor3 = theme.Accent
 	end)
 	button.MouseLeave:Connect(function()
 		tween(button, { BackgroundColor3 = theme.SurfaceAlt }, 0.12):Play()
-		tween(buttonStroke, { Color = theme.Border }, 0.12):Play()
 		label.TextColor3 = theme.Text
 	end)
 	button.Activated:Connect(function()
@@ -800,7 +785,6 @@ local function buildTextBox(ctx, parent, config)
 		Parent = frame,
 	})
 	corner(box, theme.CornerSmall)
-	local boxStroke = addStroke(box, theme.Border, 1)
 	addPadding(box, 10, 10, 0, 0)
 
 	local flag = ctx.registerFlag(config, tostring(config.Default or ""))
@@ -826,10 +810,10 @@ local function buildTextBox(ctx, parent, config)
 	end
 
 	box.Focused:Connect(function()
-		tween(boxStroke, { Color = theme.Accent }, 0.12):Play()
+		tween(box, { BackgroundColor3 = theme.Surface }, 0.12):Play()
 	end)
 	box.FocusLost:Connect(function()
-		tween(boxStroke, { Color = theme.Border }, 0.12):Play()
+		tween(box, { BackgroundColor3 = theme.SurfaceAlt }, 0.12):Play()
 		commit()
 	end)
 
@@ -883,7 +867,6 @@ local function buildKeybind(ctx, parent, config)
 		Parent = row,
 	})
 	corner(button, theme.CornerSmall)
-	local buttonStroke = addStroke(button, theme.Border, 1)
 
 	local keyLabel = makeLabel(theme, {
 		Text = "",
@@ -925,10 +908,10 @@ local function buildKeybind(ctx, parent, config)
 		render()
 	end)
 	button.MouseEnter:Connect(function()
-		tween(buttonStroke, { Color = theme.TextDim }, 0.12):Play()
+		tween(button, { BackgroundColor3 = theme.Surface }, 0.12):Play()
 	end)
 	button.MouseLeave:Connect(function()
-		tween(buttonStroke, { Color = theme.Border }, 0.12):Play()
+		tween(button, { BackgroundColor3 = theme.SurfaceAlt }, 0.12):Play()
 	end)
 
 	ctx.connect(UserInputService.InputBegan, function(input)
@@ -1037,7 +1020,6 @@ local function createCard(ctx, parent, title)
 		Parent = parent,
 	})
 	corner(frame, theme.Corner)
-	addStroke(frame, theme.Border, 1)
 
 	local rootLayout = create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
@@ -1484,7 +1466,6 @@ function Window:Notify(notification)
 		Parent = self._notificationHolder,
 	})
 	corner(card, theme.Corner)
-	addStroke(card, theme.Border, 1)
 	addPadding(card, 14, 12, 12, 12)
 	local layout = create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
@@ -1633,7 +1614,6 @@ function SeroUi.CreateWindow(config)
 		Parent = screenGui,
 	})
 	corner(root, UDim.new(0, 8))
-	addStroke(root, theme.Accent:Lerp(theme.Border, 0.55), 1)
 	local uiScale = create("UIScale", {
 		Scale = initialScale,
 		Parent = root,

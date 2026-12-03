@@ -8,7 +8,6 @@ local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercur
 
 local window = SeroUi.CreateWindow({
 	Title = "SeroUi",
-	Subtitle = "v" .. SeroUi.Version,
 	Size = Vector2.new(850, 680),
 	ToggleKey = Enum.KeyCode.RightShift,
 	-- Recolor any part of the interface with a partial theme:
@@ -226,7 +225,6 @@ aboutCard:Label({
 	Text = "A minimal, dark UI library for Roblox with tabs, cards, toggles, sliders, dropdowns, inputs, and notifications.",
 })
 aboutCard:Divider()
-aboutCard:Label({ Text = "Version " .. SeroUi.Version })
 aboutCard:Button({
 	Text = "Print Flags",
 	Callback = function()
