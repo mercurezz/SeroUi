@@ -3,6 +3,8 @@
 All functions are called on the client. `SeroUi.CreateWindow` uses a dot, while object methods use a colon.
 
 ```lua
+local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()
+
 local window = SeroUi.CreateWindow({ ... })
 local tab = window:Tab("General")
 local card = tab:Card("Settings")

@@ -4,6 +4,27 @@ A minimal, dark Roblox UI library with a teal accent, two-column cards, and a fl
 
 SeroUi is a pure interface library: it gives you the window, tabs, cards, and controls. It contains no game-specific features, exploits, or cheats.
 
+## Load
+
+```lua
+local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()
+```
+
+One raw URL. No Rojo, no ModuleScript, no assets.
+
+<details>
+<summary>Prefer a ModuleScript?</summary>
+
+Create a `ModuleScript` named `SeroUi` inside `ReplicatedStorage`, paste [`SeroUi.lua`](SeroUi.lua) into it, then require it:
+
+```lua
+local SeroUi = require(game:GetService("ReplicatedStorage"):WaitForChild("SeroUi"))
+```
+
+</details>
+
+## Preview
+
 ```
 ┌──────────────────────────────────────────────────────────┐
 │  ◉  SeroUi                                   play    - x │
@@ -30,34 +51,12 @@ SeroUi is a pure interface library: it gives you the window, tabs, cards, and co
 - Draggable and minimizable window, automatic viewport scaling, optional toggle key
 - Stacking toast notifications with fade in/out
 - Automatic `Flags` table plus `OnFlagChanged` signals
-- One file, no dependencies, client-side only
-
-## Installation
-
-### Manual
-
-1. Create a `ModuleScript` named `SeroUi` inside `ReplicatedStorage`.
-2. Paste the contents of [`src/SeroUi.lua`](src/SeroUi.lua) into it.
-3. Create a `LocalScript` in `StarterPlayer > StarterPlayerScripts`.
-4. Require the module and create a window.
-
-### Rojo
-
-The included `default.project.json` syncs the library into `ReplicatedStorage` as a `ModuleScript` named `SeroUi`.
-
-```bash
-rojo serve
-```
-
-### Wally
-
-SeroUi is not published to Wally yet. Use the manual or Rojo method for now.
+- One raw URL and one line of loadstring; no Rojo, no ModuleScript, no dependencies
 
 ## Quick start
 
 ```lua
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SeroUi = require(ReplicatedStorage:WaitForChild("SeroUi"))
+local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()
 
 local window = SeroUi.CreateWindow({
 	Title = "SeroUi",
@@ -138,20 +137,19 @@ Stateful controls expose `Set`, `Get`, and a `Changed` signal; buttons and label
 
 ```
 .
-├── src/
-│   └── SeroUi.lua          -- the library
+├── SeroUi.lua               -- the library (loadstring this file)
 ├── examples/
 │   ├── Example.client.lua   -- full component showcase
 │   └── CustomTheme.client.lua -- custom palette example
 ├── docs/                    -- guides and API reference
-├── default.project.json     -- Rojo project
 ├── CHANGELOG.md
 └── LICENSE
 ```
 
 ## Notes
 
-- SeroUi is client-side only. Requiring it from a server script raises an error.
+- SeroUi is client-side only. Running it on the server raises an error.
+- The raw URL tracks `main`, so users always get the latest commit. Pin a tag or commit hash for a fixed version.
 - Every callback runs in its own thread with `task.spawn`, so a bad callback will not freeze the interface.
 - Dropdown lists render in a separate layer above the window, which keeps them usable inside scrolling tabs.
 - The library is designed for 16:9 and scales down on smaller viewports.

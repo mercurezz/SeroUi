@@ -1,10 +1,9 @@
 # Examples
 
-All snippets assume the module is already required:
+All snippets assume SeroUi is already loaded:
 
 ```lua
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SeroUi = require(ReplicatedStorage:WaitForChild("SeroUi"))
+local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()
 ```
 
 ## Complete settings window

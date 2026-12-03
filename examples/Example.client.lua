@@ -1,11 +1,10 @@
 --[[
 	SeroUi example
-	Place SeroUi.lua in ReplicatedStorage as a ModuleScript named "SeroUi",
-	then put this script in StarterPlayer > StarterPlayerScripts.
+	Paste this whole file into your executor, or run it as a LocalScript
+	after loading SeroUi with loadstring.
 ]]
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SeroUi = require(ReplicatedStorage:WaitForChild("SeroUi"))
+local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()
 
 local window = SeroUi.CreateWindow({
 	Title = "SeroUi",

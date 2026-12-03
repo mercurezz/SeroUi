@@ -39,7 +39,7 @@ Only the keys you pass are replaced; everything else comes from the default them
 ## Full custom theme
 
 ```lua
-local SeroUi = require(ReplicatedStorage.SeroUi)
+local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()
 
 local window = SeroUi.CreateWindow({
 	Title = "Midnight",

@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Installation is now loadstring-first: `loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()`
+- Moved the library to the repository root as a single `SeroUi.lua` file
+- Removed the Rojo project file and Rojo-specific setup
+
 ## [1.0.0] - 2026-12-03
 
 ### Added
@@ -22,4 +28,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Programmatic brain mark in the title bar
 - Example script covering every component
 - Getting started, API reference, theming, and examples documentation
-- Rojo project file, editor config, StyLua config, issue templates, and PR template
+- Editor config, StyLua config, issue templates, and PR template

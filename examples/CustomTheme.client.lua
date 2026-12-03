@@ -3,8 +3,7 @@
 	Shows a violet-on-navy palette built from a partial theme table.
 ]]
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SeroUi = require(ReplicatedStorage:WaitForChild("SeroUi"))
+local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()
 
 local window = SeroUi.CreateWindow({
 	Title = "Midnight",

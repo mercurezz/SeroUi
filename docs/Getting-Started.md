@@ -1,39 +1,36 @@
 # Getting Started
 
-SeroUi is a single-module Roblox UI library. It is client-side only and creates its window inside `PlayerGui`.
+SeroUi is a single-file Roblox UI library. It is client-side only and creates its window inside `PlayerGui`.
 
 ## Requirements
 
-- Roblox Studio
-- A `LocalScript` (or a `ModuleScript` required by one)
-- No external assets, packages, or frameworks
+- A Roblox client or executor with `loadstring` and `game:HttpGet` enabled
+- Nothing else: no Rojo, no ModuleScript, no external assets
 
 ## Installation
 
-### Manual
-
-1. Open **ReplicatedStorage**.
-2. Insert a `ModuleScript` and rename it to `SeroUi`.
-3. Paste [`src/SeroUi.lua`](../src/SeroUi.lua) into the module.
-4. Insert a `LocalScript` in **StarterPlayer > StarterPlayerScripts**.
-5. Require the module:
-
 ```lua
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SeroUi = require(ReplicatedStorage:WaitForChild("SeroUi"))
+local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()
 ```
 
-### Rojo
+That is the entire install. The URL always serves the latest `main` build.
 
-The repository includes a `default.project.json`. Run `rojo serve` from the repository root and sync. The library ends up as `ReplicatedStorage.SeroUi`.
+> **Note:** Running SeroUi on the server raises an error, because the library needs `Players.LocalPlayer` and `PlayerGui`.
 
-> **Note:** Requiring SeroUi from a server `Script` intentionally raises an error, because the library needs `Players.LocalPlayer` and `PlayerGui`.
+### Using a ModuleScript instead
+
+1. Create a `ModuleScript` named `SeroUi` in `ReplicatedStorage`.
+2. Paste [`SeroUi.lua`](../SeroUi.lua) into it.
+3. Require it:
+
+```lua
+local SeroUi = require(game:GetService("ReplicatedStorage"):WaitForChild("SeroUi"))
+```
 
 ## Your first window
 
 ```lua
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SeroUi = require(ReplicatedStorage:WaitForChild("SeroUi"))
+local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()
 
 local window = SeroUi.CreateWindow({
 	Title = "SeroUi",
@@ -160,7 +157,7 @@ Because callbacks run with `task.spawn`, an error inside a callback is printed t
 ## Common issues
 
 **The window does not appear**
-- Confirm the library is required from the client.
+- Confirm the library is loaded from the client.
 - Check that the `LocalScript` is enabled and inside `StarterPlayerScripts` or `PlayerGui`.
 - Look for errors in the Output window.
 

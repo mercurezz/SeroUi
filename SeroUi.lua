@@ -2,7 +2,10 @@
 	SeroUi v1.0.0
 	A minimal, dark Roblox UI library with a teal accent.
 
-	Client-side only. Require from a LocalScript.
+	Client-side only. Load it with loadstring:
+
+	local SeroUi = loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()
+
 	Licensed under the MIT License.
 ]]
 
@@ -14,7 +17,7 @@ local GuiService = game:GetService("GuiService")
 
 local LocalPlayer = Players.LocalPlayer
 if not LocalPlayer then
-	error("[SeroUi] This library can only be required from the client.")
+	error("[SeroUi] This library can only be loaded from the client.")
 end
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 

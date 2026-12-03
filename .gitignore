@@ -12,9 +12,6 @@
 *.rbxm.bak
 *.rbxmx.bak
 
-# Rojo
-sourcemap.json
-
 # Wally
 Packages/
 ServerPackages/
