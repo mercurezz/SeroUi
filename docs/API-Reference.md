@@ -121,6 +121,7 @@ Closes dropdowns, disconnects input handling, calls `OnClose`, and destroys the 
 | --- | --- | --- |
 | `tab:Card(config)` | `Card` | Creates a card. Accepts a title string or a config table. |
 | `tab:Section(config)` | `Card` | Alias for `tab:Card`. |
+| `tab:Panel(config)` | `Panel` | Creates a separate mini panel with its own controls and resize arrow. |
 | `tab:GetName()` | `string` | The tab name. |
 
 Card config:
@@ -149,7 +150,77 @@ local card = tab:Card({ Title = "Mouse", Column = 2 })
 | `card:Space(height)` | `Spacer` | Blank vertical space. |
 | `card:SetTitle(title)` | `nil` | Updates the card header. |
 
-### Shared control fields
+## Panel
+
+`tab:Panel(config)` creates a separate, boxed mini panel. Panels sit full-width below the card columns by default, or inside a card column when `Column` is set. Each panel has its own scrolling body, so it can hold toggles, sliders, text boxes, dropdowns, buttons, keybinds, labels, dividers, and spacers.
+
+```lua
+local combat = tab:Panel({
+	Title = "Combat",
+	Height = 220,
+})
+
+combat:Toggle({ Text = "Aim Assist", Default = true })
+combat:Slider({ Text = "Smoothing", Min = 0, Max = 100, Default = 45, Suffix = "%" })
+combat:TextBox({ Text = "Target", Placeholder = "Player name" })
+combat:Dropdown({ Text = "Mode", Options = { "Hold", "Toggle" }, Default = "Hold" })
+combat:Button({ Text = "Apply", Callback = function() print("applied") end })
+```
+
+Drag the arrow in the panel's bottom-right corner to resize it. A panel that becomes too short scrolls its body instead of clipping controls.
+
+### Panel config
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Title` | `string` | `"Panel"` | Header text. |
+| `Height` | `number` | `170` | Initial height in pixels. |
+| `Width` | `number?` | full width | Optional initial width in pixels. |
+| `Column` | `1` or `2` | `nil` | Nests the panel inside a card column instead of the full-width panel area. |
+| `MinWidth` | `number` | `160` | Smallest width allowed while dragging. |
+| `MinHeight` | `number` | `80` | Smallest height allowed while dragging. |
+| `MaxWidth` | `number?` | parent width | Largest width allowed while dragging. |
+| `MaxHeight` | `number` | `900` | Largest height allowed while dragging. |
+| `Resizable` | `boolean` | `true` | Set to `false` to hide the resize arrow. |
+
+### Panel methods
+
+Panels expose the same control builders as cards:
+
+| Method | Returns |
+| --- | --- |
+| `panel:Toggle(config)` | `Control` |
+| `panel:Slider(config)` | `Control` |
+| `panel:Dropdown(config)` | `Control` |
+| `panel:TextBox(config)` | `Control` |
+| `panel:Button(config)` | `Button` |
+| `panel:Keybind(config)` | `Control` |
+| `panel:Label(config)` | `Label` |
+| `panel:Divider()` | `Divider` |
+| `panel:Space(height)` | `Spacer` |
+| `panel:SetTitle(title)` | `nil` |
+| `panel:SetSize(width, height)` | `nil` |
+| `panel:ResetSize()` | `nil` |
+
+`SetSize` accepts either value; pass `nil` to leave a dimension unchanged. `ResetSize` restores full width and the initial height.
+
+### Keybinds on panel controls
+
+Toggles and buttons inside a panel are keybind-ready by default. Right-click one to open a small menu, choose **Set keybind**, then press a key. The bound key appears on the control. Choose **Clear keybind** to remove it, or press `Backspace` while the menu is waiting for input. `Escape` cancels.
+
+Bindings work while the window is hidden, but do not fire while a TextBox is focused. They can also be controlled from code:
+
+```lua
+local toggle = combat:Toggle({ Text = "Aim Assist" })
+
+toggle:SetKeybind(Enum.KeyCode.F)
+print(toggle:GetKeybind()) -- Enum.KeyCode.F
+toggle:ClearKeybind()
+```
+
+Card controls support the same feature by passing `Keybind = true` in the component config.
+
+## Shared control fields
 
 Toggles, sliders, dropdowns, text boxes, and keybinds return an object with:
 
@@ -161,6 +232,15 @@ Toggles, sliders, dropdowns, text boxes, and keybinds return an object with:
 | `Changed` | `Signal` | Fires with the new value. `Changed:Connect(fn)`. |
 
 Programmatic `Set` updates the flag and fires `Changed`. Toggles and sliders ignore setting the value they already have. Both call styles work: `control:Set(value)` and `control.Set(value)`.
+
+Toggles and buttons created with keybind support also expose `SetKeybind(key)`, `GetKeybind()`, and `ClearKeybind()`. Pass an `Enum.KeyCode` or `nil`.
+
+```lua
+local toggle = panel:Toggle({ Text = "Enabled" })
+toggle:SetKeybind(Enum.KeyCode.F)
+toggle:GetKeybind() --> Enum.KeyCode.F
+toggle:ClearKeybind()
+```
 
 ## Toggle
 
@@ -181,6 +261,7 @@ local toggle = card:Toggle({
 | `Default` | `boolean` | `false` | Initial state. |
 | `Callback` | `function?` | `nil` | Receives the new boolean. |
 | `Flag` | `string` or `false` | generated | Flag key, or `false` to disable. |
+| `Keybind` | `boolean` | `false` inside cards, `true` inside panels | Enables right-click key binding. |
 
 `Get()` returns a `boolean`.
 
@@ -279,6 +360,7 @@ local button = card:Button({
 | --- | --- | --- | --- |
 | `Text` | `string` | `"Button"` | Button label. |
 | `Callback` | `function?` | `nil` | Called on click. |
+| `Keybind` | `boolean` | `false` inside cards, `true` inside panels | Enables right-click key binding. |
 
 `button:SetText(text)` updates the label.
 

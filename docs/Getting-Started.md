@@ -78,8 +78,12 @@ Window
     │   └── Card
     │       ├── Header
     │       └── Body (controls)
-    └── Column 2
-        └── Card
+    ├── Column 2
+    │   └── Card
+    └── Panels
+        └── Panel
+            ├── Header
+            └── Body (controls, scrolls when resized short)
 ```
 
 `tab:Card` creates a section. The alias `tab:Section(title)` does the same thing. Cards are automatically placed in the shorter column. To pin a card to a specific column, pass `Column`:
@@ -88,6 +92,50 @@ Window
 tab:Card({ Title = "Left", Column = 1 })
 tab:Card({ Title = "Right", Column = 2 })
 ```
+
+## Mini panels
+
+A panel is a separate boxed area with its own set of controls. Panels appear full-width below the cards by default.
+
+```lua
+local combat = general:Panel({
+	Title = "Combat",
+	Height = 220,
+})
+
+combat:Toggle({ Text = "Aim Assist", Default = true })
+combat:Slider({ Text = "Smoothing", Min = 0, Max = 100, Default = 45, Suffix = "%" })
+combat:TextBox({ Text = "Target", Placeholder = "Player name" })
+combat:Button({
+	Text = "Apply",
+	Callback = function()
+		window:Notify({ Title = "Applied" })
+	end,
+})
+```
+
+Grab the arrow in the panel's bottom-right corner and drag to resize it. If the panel becomes shorter than its contents, the body scrolls. Pass `Column = 1` or `Column = 2` to nest a panel inside a card column instead:
+
+```lua
+local nested = general:Panel({ Title = "Nested", Column = 2, Height = 150 })
+nested:Toggle({ Text = "Enabled" })
+```
+
+Panels support every card control: `Toggle`, `Slider`, `Dropdown`, `TextBox`, `Button`, `Keybind`, `Label`, `Divider`, and `Space`. They also have `SetTitle`, `SetSize`, and `ResetSize`.
+
+### Right-click keybinds
+
+Right-click a toggle or button inside a panel to open the keybind menu, choose **Set keybind**, then press a key. The key is displayed on the control. Bindings work even while the window is hidden:
+
+```lua
+local toggle = combat:Toggle({ Text = "Aim Assist" })
+
+toggle:SetKeybind(Enum.KeyCode.F)
+print(toggle:GetKeybind()) -- Enum.KeyCode.F
+toggle:ClearKeybind()
+```
+
+Key binds are skipped while a TextBox has focus. Card toggles and buttons can opt in with `Keybind = true`.
 
 ## Switching tabs
 

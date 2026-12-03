@@ -55,6 +55,54 @@ extras:Slider({
 })
 ```
 
+## Resizable mini panels
+
+Panels are separate boxes that can hold their own controls. Drag the arrow in the bottom-right corner to resize one.
+
+```lua
+local combat = window:Tab("Combat"):Panel({
+	Title = "Combat",
+	Height = 240,
+})
+
+local aim = combat:Toggle({ Text = "Aim Assist", Default = true })
+combat:Slider({
+	Text = "Smoothing",
+	Min = 0,
+	Max = 100,
+	Default = 45,
+	Suffix = "%",
+})
+combat:TextBox({ Text = "Target", Placeholder = "Player name" })
+combat:Dropdown({
+	Text = "Mode",
+	Options = { "Hold", "Toggle" },
+	Default = "Hold",
+})
+combat:Button({
+	Text = "Apply",
+	Callback = function()
+		window:Notify({ Title = "Combat updated" })
+	end,
+})
+
+-- Keybind the toggle from code, or right-click it in the UI.
+aim:SetKeybind(Enum.KeyCode.F)
+```
+
+Right-clicking a panel toggle or button opens a keybind menu. Keys work while the window is hidden and are ignored while a TextBox is focused. Nested panels are available with `Column = 1` or `Column = 2`:
+
+```lua
+local extra = window:Tab("Combat"):Panel({
+	Title = "Extras",
+	Column = 2,
+	Height = 160,
+})
+
+extra:Toggle({ Text = "Show FOV" })
+extra:Slider({ Text = "FOV", Min = 50, Max = 120, Default = 70 })
+```
+
 ## Live camera FOV
 
 ```lua

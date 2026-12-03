@@ -1,8 +1,8 @@
 # SeroUi
 
-A minimal, square Roblox UI library with a neon-teal accent, two-column cards, and a floating dropdown system.
+A minimal, square Roblox UI library with a neon-teal accent, two-column cards, resizable mini panels, and a floating dropdown system.
 
-SeroUi is a pure interface library: it gives you the window, tabs, cards, and controls. It contains no game-specific features, exploits, or cheats.
+SeroUi is a pure interface library: it gives you the window, tabs, cards, mini panels, and controls. It contains no game-specific features, exploits, or cheats.
 
 ## Load
 
@@ -44,6 +44,8 @@ local SeroUi = require(game:GetService("ReplicatedStorage"):WaitForChild("SeroUi
 
 - Equal-width square tabs with an accent underline that scroll horizontally once they stop fitting; add as many tabs and sections as you need
 - Two-column card layout that sizes itself to its contents
+- Separate mini panels with their own toggles, sliders, text boxes, dropdowns, buttons, and labels, a scrollable body, and a bottom-right resize arrow
+- Right-click a toggle or button inside a panel to bind a key; the bound key appears on the control and works while the window is hidden
 - Seven ready-made accent palettes plus full per-window theme overrides
 - Programmatic brain mark in the title bar, drawn without external assets
 - Toggle, slider, dropdown, text box, button, keybind, label, divider, and spacer
@@ -102,6 +104,21 @@ local display = visuals:Section("Display")
 
 display:Toggle({ Text = "Show FPS", Default = true })
 display:Slider({ Text = "Opacity", Min = 0, Max = 100, Default = 80, Suffix = "%" })
+
+-- Mini panels are separate boxes with their own controls. Drag the arrow in
+-- the bottom-right corner to resize one.
+local combat = visuals:Panel({ Title = "Combat", Height = 220 })
+combat:Toggle({ Text = "Aim Assist", Default = true })
+combat:Slider({ Text = "Smoothing", Min = 0, Max = 100, Default = 45, Suffix = "%" })
+combat:TextBox({ Text = "Target", Placeholder = "Player name" })
+combat:Button({
+	Text = "Apply",
+	Callback = function()
+		window:Notify({ Title = "Combat updated" })
+	end,
+})
+
+-- Right-click any toggle or button in a panel to assign a key to it.
 ```
 
 Run [`examples/Example.client.lua`](examples/Example.client.lua) for a full showcase of every component, including custom keybinds and themes. See [`examples/CustomTheme.client.lua`](examples/CustomTheme.client.lua) for a violet-on-navy palette.
@@ -113,6 +130,16 @@ Run [`examples/Example.client.lua`](examples/Example.client.lua) for a full show
 | `window:Tab(name)` | `Tab` | Creates a tab and its tab button. |
 | `tab:Card(title)` | `Card` | Creates a card. Pass `{ Title = "...", Column = 1 }` for manual placement. |
 | `tab:Section(title)` | `Card` | Alias for `tab:Card`. |
+| `tab:Panel(config)` | `Panel` | Creates a separate resizable mini panel that can hold its own controls. |
+| `panel:Toggle(config)` | `Control` | Toggle inside a mini panel. Keybind-ready by default. |
+| `panel:Slider(config)` | `Control` | Slider inside a mini panel. |
+| `panel:TextBox(config)` | `Control` | Text input inside a mini panel. |
+| `panel:Dropdown(config)` | `Control` | Dropdown inside a mini panel. |
+| `panel:Button(config)` | `Button` | Button inside a mini panel. Keybind-ready by default. |
+| `panel:Keybind(config)` | `Control` | Dedicated keyboard-binding row. |
+| `panel:Label(config)` | `Label` | Text inside a mini panel. |
+| `panel:Divider()` | `Divider` | Separator inside a mini panel. |
+| `panel:Space(height)` | `Spacer` | Vertical gap inside a mini panel. |
 | `card:Toggle(config)` | `Control` | Checkbox toggle. |
 | `card:Slider(config)` | `Control` | Track slider with optional step and suffix. |
 | `card:Dropdown(config)` | `Control` | Dropdown with a floating, scrollable option list. |
@@ -151,6 +178,8 @@ Stateful controls expose `Set`, `Get`, and a `Changed` signal; buttons and label
 - The raw URL tracks `main`, so users always get the latest commit. Pin a tag or commit hash for a fixed version.
 - Every callback runs in its own thread with `task.spawn`, so a bad callback will not freeze the interface.
 - Dropdown lists render in a separate layer above the window, which keeps them usable inside scrolling tabs.
+- Mini panels scroll their own body when resized smaller, and the bottom-right arrow resizes each panel independently.
+- Right-click a toggle or button in a panel to bind a key. The binding stays active while the window is hidden and is shown on the control.
 - The library is designed for 16:9 and scales down on smaller viewports.
 
 ## License

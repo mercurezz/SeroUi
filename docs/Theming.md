@@ -6,22 +6,22 @@ SeroUi ships with one square dark-grey theme and a neon-teal accent. Every color
 
 | Key | Default | Used for |
 | --- | --- | --- |
-| `Accent` | `#4DD8D0` | Slider fill, active tab underline, card header line, enabled checkboxes, focus states |
+| `Accent` | `#4DD8D0` | Slider fill, active tab underline, card and panel header lines, enabled checkboxes, bound-key badges, focus states |
 | `Background` | `#121214` | Window background |
-| `Surface` | `#1B1B1E` | Cards |
-| `SurfaceAlt` | `#252529` | Card headers, inputs, buttons |
+| `Surface` | `#1B1B1E` | Cards and panel bodies |
+| `SurfaceAlt` | `#252529` | Card and panel headers, inputs, buttons |
 | `Header` | `#161618` | Title bar and tab bar |
 | `Border` | `#34343A` | Checkbox outlines, hover colors, and window separator lines |
 | `Text` | `#EEEEF2` | Primary text |
 | `TextMuted` | `#9E9EA8` | Values, inactive tabs, descriptions |
-| `TextDim` | `#686872` | Placeholder text, unbound keys |
+| `TextDim` | `#686872` | Placeholder text, unbound keys, resize arrows |
 | `Track` | `#2E2E34` | Slider rails and unchecked boxes |
-| `Danger` | `#EB6060` | Available for custom use |
+| `Danger` | `#EB6060` | Clear-keybind menu item; available for custom use |
 | `Font` | `Gotham` | Regular text |
 | `FontMedium` | `GothamMedium` | Titles and tabs |
-| `FontBold` | `GothamBold` | Dropdown chevron |
-| `Corner` | `UDim.new(0, 0)` | Cards, window, and notifications |
-| `CornerSmall` | `UDim.new(0, 0)` | Inputs, buttons, tabs, and slider ends |
+| `FontBold` | `GothamBold` | Dropdown chevron and panel resize arrow |
+| `Corner` | `UDim.new(0, 0)` | Cards, panels, window, and notifications |
+| `CornerSmall` | `UDim.new(0, 0)` | Inputs, buttons, tabs, keybind menus, and slider ends |
 
 `SeroUi.Theme` exposes the default table so you can inspect it, but the recommended path is a per-window override:
 
@@ -113,7 +113,7 @@ Theme = {
 }
 ```
 
-`Corner` affects cards, the window, and notifications. `CornerSmall` affects inputs, buttons, tabs, dropdown popups, and slider ends.
+`Corner` affects cards, panels, the window, and notifications. `CornerSmall` affects inputs, buttons, tabs, keybind menus, dropdown popups, and slider ends.
 
 ## Notifications
 

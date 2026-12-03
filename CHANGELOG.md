@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Mini panels via `tab:Panel` with their own toggles, sliders, text boxes, dropdowns, buttons, keybinds, labels, dividers, and spacers
+- Bottom-right resize arrow on panels, with scrollable panel bodies and optional column nesting
+- Right-click keybind menu for panel toggles and buttons, plus `SetKeybind`, `GetKeybind`, and `ClearKeybind`
+- Bound keys appear on the control and stay active while the window is hidden
+
 ### Changed
 
 - Installation is now loadstring-first: `loadstring(game:HttpGet("https://raw.githubusercontent.com/mercurezz/SeroUi/main/SeroUi.lua"))()`

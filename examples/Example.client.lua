@@ -158,6 +158,53 @@ effects:Dropdown({
 	Default = "Teal",
 })
 
+local combatPanel = visuals:Panel({
+	Title = "Combat",
+	Height = 230,
+})
+
+combatPanel:Toggle({
+	Text = "Aim Assist",
+	Default = true,
+	Flag = "panel_aim_assist",
+})
+
+combatPanel:Slider({
+	Text = "Smoothing",
+	Min = 0,
+	Max = 100,
+	Default = 45,
+	Suffix = "%",
+	Flag = "panel_smoothing",
+})
+
+combatPanel:TextBox({
+	Text = "Target",
+	Placeholder = "Player name",
+	Flag = "panel_target",
+})
+
+combatPanel:Dropdown({
+	Text = "Mode",
+	Options = { "Hold", "Toggle" },
+	Default = "Hold",
+	Flag = "panel_mode",
+})
+
+combatPanel:Button({
+	Text = "Apply Combat",
+	Callback = function()
+		window:Notify({
+			Title = "Combat applied",
+			Text = "Right-click this button or the toggle to bind a key.",
+		})
+	end,
+})
+
+combatPanel:Label({
+	Text = "Drag the arrow in the bottom-right corner to resize this panel. Right-click the toggle or button to bind a key.",
+})
+
 --------------------------------------------------------------------------------
 -- Interface
 --------------------------------------------------------------------------------

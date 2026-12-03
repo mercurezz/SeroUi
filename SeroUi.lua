@@ -209,10 +209,266 @@ end
 -- Components
 --------------------------------------------------------------------------------
 
+local KEYBIND_MENU_WIDTH = 168
+local KEYBIND_ROW_HEIGHT = 24
+
+-- Right-click menu that binds a key to a button or toggle. Each binding lives
+-- on the window so key presses stay active while the window is hidden.
+local function attachKeybind(ctx, instances, options)
+	local theme = ctx.theme
+	local key
+	local listening = false
+	local isOpen = false
+	local popup
+	local overlay
+	local menuX
+	local menuY
+	local lastMenuToggle = -1
+	local rebuildMenu
+
+	local function refreshBadge()
+		if options.OnUpdate then
+			options.OnUpdate(key, listening)
+		end
+	end
+
+	local function closeMenu()
+		if not isOpen then
+			return
+		end
+		isOpen = false
+		listening = false
+		ctx.setKeyListening(false)
+		if overlay then
+			overlay:Destroy()
+			overlay = nil
+		end
+		if popup then
+			popup:Destroy()
+			popup = nil
+		end
+		ctx.unregisterPopup(closeMenu)
+		refreshBadge()
+	end
+
+	local binding = {}
+	binding.activate = function()
+		if options.Activate then
+			options.Activate()
+		end
+	end
+	binding.clear = function()
+		if key then
+			ctx.removeKeybind(key, binding)
+			key = nil
+		end
+		listening = false
+		ctx.setKeyListening(false)
+		refreshBadge()
+		if isOpen then
+			rebuildMenu()
+		end
+	end
+
+	local function setKey(newKey)
+		if key then
+			ctx.removeKeybind(key, binding)
+		end
+		key = newKey
+		if key then
+			ctx.addKeybind(key, binding)
+		end
+		refreshBadge()
+		if isOpen then
+			rebuildMenu()
+		end
+	end
+
+	binding.set = setKey
+	binding.get = function()
+		return key
+	end
+
+	rebuildMenu = function()
+		if not isOpen then
+			return
+		end
+		if popup then
+			popup:Destroy()
+		end
+
+		local rows = 2
+		if key then
+			rows += 1
+		end
+		if listening then
+			rows += 1
+		end
+		local height = 8 + rows * KEYBIND_ROW_HEIGHT + (rows - 1)
+
+		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+		local x = math.clamp(menuX, 4, math.max(4, viewport.X - KEYBIND_MENU_WIDTH - 4))
+		local y = math.clamp(menuY, 4, math.max(4, viewport.Y - height - 4))
+
+		popup = create("Frame", {
+			Position = UDim2.fromOffset(x, y),
+			Size = UDim2.fromOffset(KEYBIND_MENU_WIDTH, height),
+			BackgroundColor3 = theme.Surface,
+			BorderSizePixel = 0,
+			ZIndex = 120,
+			Parent = ctx.gui,
+		})
+		corner(popup, theme.CornerSmall)
+		addPadding(popup, 4, 4, 4, 4)
+
+		local layout = create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Vertical,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 1),
+		})
+		layout.Parent = popup
+
+		makeLabel(theme, {
+			Text = listening and "Press a key..." or (key and ("Keybind: " .. key.Name) or "No keybind"),
+			Size = UDim2.new(1, 0, 0, KEYBIND_ROW_HEIGHT),
+			TextSize = 11,
+			TextColor3 = listening and theme.Accent or theme.TextMuted,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Parent = popup,
+		})
+
+		local function row(text, color, callback)
+			local button = create("TextButton", {
+				Size = UDim2.new(1, 0, 0, KEYBIND_ROW_HEIGHT),
+				BackgroundColor3 = theme.SurfaceAlt,
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Text = "",
+				AutoButtonColor = false,
+				ZIndex = 121,
+				Parent = popup,
+			})
+			local label = makeLabel(theme, {
+				Text = text,
+				Position = UDim2.fromOffset(8, 0),
+				Size = UDim2.new(1, -12, 1, 0),
+				TextSize = 12,
+				TextColor3 = color,
+				Parent = button,
+			})
+			button.MouseEnter:Connect(function()
+				tween(button, { BackgroundTransparency = 0 }, 0.1):Play()
+				label.TextColor3 = theme.Text
+			end)
+			button.MouseLeave:Connect(function()
+				tween(button, { BackgroundTransparency = 1 }, 0.1):Play()
+				label.TextColor3 = color
+			end)
+			button.Activated:Connect(callback)
+		end
+
+		row(listening and "Waiting for input..." or (key and "Change keybind..." or "Set keybind..."), theme.Text, function()
+			if listening then
+				return
+			end
+			listening = true
+			ctx.setKeyListening(true)
+			refreshBadge()
+			rebuildMenu()
+		end)
+
+		if key then
+			row("Clear keybind", theme.Danger, function()
+				setKey(nil)
+				closeMenu()
+			end)
+		end
+		if listening then
+			row("Cancel", theme.TextMuted, function()
+				listening = false
+				ctx.setKeyListening(false)
+				refreshBadge()
+				rebuildMenu()
+			end)
+		end
+	end
+
+	local function openMenu()
+		local now = os.clock()
+		if now - lastMenuToggle < 0.15 then
+			return
+		end
+		lastMenuToggle = now
+
+		if isOpen then
+			closeMenu()
+			return
+		end
+		ctx.closePopups()
+		isOpen = true
+		ctx.registerPopup(closeMenu)
+
+		local mouse = UserInputService:GetMouseLocation()
+		menuX = mouse.X + 4
+		menuY = mouse.Y + 4
+
+		overlay = create("TextButton", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Text = "",
+			AutoButtonColor = false,
+			ZIndex = 119,
+			Parent = ctx.gui,
+		})
+		overlay.Activated:Connect(closeMenu)
+
+		rebuildMenu()
+	end
+
+	for _, instance in ipairs(instances) do
+		if instance.MouseButton2Click then
+			instance.MouseButton2Click:Connect(openMenu)
+		end
+	end
+
+	ctx.connect(UserInputService.InputBegan, function(input)
+		if input.UserInputType ~= Enum.UserInputType.Keyboard then
+			return
+		end
+		if isOpen and not listening and input.KeyCode == Enum.KeyCode.Escape then
+			closeMenu()
+			return
+		end
+		if not listening then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.Escape then
+			listening = false
+			ctx.setKeyListening(false)
+			refreshBadge()
+			rebuildMenu()
+			return
+		end
+		listening = false
+		ctx.setKeyListening(false)
+		if input.KeyCode == Enum.KeyCode.Backspace then
+			setKey(nil)
+		else
+			setKey(input.KeyCode)
+		end
+		closeMenu()
+	end)
+
+	refreshBadge()
+	return binding
+end
+
 local function buildToggle(ctx, parent, config)
 	local theme = ctx.theme
 	local value = config.Default == true
 	local changed = newSignal()
+	local keybindEnabled = config.Keybind == true
 
 	local row = create("TextButton", {
 		Size = UDim2.new(1, 0, 0, 24),
@@ -243,10 +499,34 @@ local function buildToggle(ctx, parent, config)
 	makeLabel(theme, {
 		Text = config.Text or "Toggle",
 		Position = UDim2.fromOffset(28, 0),
-		Size = UDim2.new(1, -28, 1, 0),
+		Size = keybindEnabled and UDim2.new(1, -78, 1, 0) or UDim2.new(1, -28, 1, 0),
 		TextColor3 = theme.Text,
 		Parent = row,
 	})
+
+	local keyBadge
+	local keyText
+	if keybindEnabled then
+		keyBadge = create("TextButton", {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, 0, 0, 0),
+			Size = UDim2.fromOffset(46, 24),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Text = "",
+			AutoButtonColor = false,
+			Parent = row,
+		})
+		keyText = makeLabel(theme, {
+			Text = "",
+			Size = UDim2.fromScale(1, 1),
+			TextSize = 11,
+			TextColor3 = theme.TextDim,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Parent = keyBadge,
+		})
+	end
 
 	local flag = ctx.registerFlag(config, value)
 
@@ -276,6 +556,11 @@ local function buildToggle(ctx, parent, config)
 	row.Activated:Connect(function()
 		set(not value)
 	end)
+	if keyBadge then
+		keyBadge.Activated:Connect(function()
+			set(not value)
+		end)
+	end
 	row.MouseEnter:Connect(function()
 		if not value then
 			tween(box, { BackgroundColor3 = theme.Track }, 0.12):Play()
@@ -289,6 +574,28 @@ local function buildToggle(ctx, parent, config)
 
 	render(false)
 
+	local keybind
+	if keybindEnabled then
+		keybind = attachKeybind(ctx, { row, keyBadge }, {
+			Title = config.Text or "Toggle",
+			Activate = function()
+				set(not value)
+			end,
+			OnUpdate = function(key, listening)
+				if listening then
+					keyText.Text = "..."
+					keyText.TextColor3 = theme.Accent
+				elseif key then
+					keyText.Text = key.Name
+					keyText.TextColor3 = theme.Accent
+				else
+					keyText.Text = ""
+					keyText.TextColor3 = theme.TextDim
+				end
+			end,
+		})
+	end
+
 	local control = {
 		Instance = row,
 		Get = function()
@@ -301,6 +608,21 @@ local function buildToggle(ctx, parent, config)
 			set(maybeValue)
 		else
 			set(selfOrValue)
+		end
+	end
+	if keybind then
+		control.SetKeybind = function(selfOrKey, maybeKey)
+			if selfOrKey == control then
+				keybind.set(maybeKey)
+			else
+				keybind.set(selfOrKey)
+			end
+		end
+		control.GetKeybind = function()
+			return keybind.get()
+		end
+		control.ClearKeybind = function()
+			keybind.clear()
 		end
 	end
 	return control
@@ -694,6 +1016,7 @@ end
 
 local function buildButton(ctx, parent, config)
 	local theme = ctx.theme
+	local keybindEnabled = config.Keybind == true
 	local button = create("TextButton", {
 		Size = UDim2.new(1, 0, 0, 32),
 		BackgroundColor3 = theme.SurfaceAlt,
@@ -707,12 +1030,42 @@ local function buildButton(ctx, parent, config)
 
 	local label = makeLabel(theme, {
 		Text = config.Text or "Button",
-		Size = UDim2.fromScale(1, 1),
+		Size = keybindEnabled and UDim2.new(1, -40, 1, 0) or UDim2.fromScale(1, 1),
 		TextSize = 13,
 		TextColor3 = theme.Text,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		Parent = button,
 	})
+
+	local keyBadge
+	local keyText
+	if keybindEnabled then
+		keyBadge = create("TextButton", {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -8, 0.5, 0),
+			Size = UDim2.fromOffset(32, 20),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Text = "",
+			AutoButtonColor = false,
+			Parent = button,
+		})
+		keyText = makeLabel(theme, {
+			Text = "",
+			Size = UDim2.fromScale(1, 1),
+			TextSize = 11,
+			TextColor3 = theme.TextDim,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Parent = keyBadge,
+		})
+	end
+
+	local function activate()
+		if config.Callback then
+			task.spawn(config.Callback)
+		end
+	end
 
 	button.MouseEnter:Connect(function()
 		tween(button, { BackgroundColor3 = theme.Surface }, 0.12):Play()
@@ -722,13 +1075,47 @@ local function buildButton(ctx, parent, config)
 		tween(button, { BackgroundColor3 = theme.SurfaceAlt }, 0.12):Play()
 		label.TextColor3 = theme.Text
 	end)
-	button.Activated:Connect(function()
-		if config.Callback then
-			task.spawn(config.Callback)
-		end
-	end)
+	button.Activated:Connect(activate)
+	if keyBadge then
+		keyBadge.Activated:Connect(activate)
+	end
+
+	local keybind
+	if keybindEnabled then
+		keybind = attachKeybind(ctx, { button, keyBadge }, {
+			Title = config.Text or "Button",
+			Activate = activate,
+			OnUpdate = function(key, listening)
+				if listening then
+					keyText.Text = "..."
+					keyText.TextColor3 = theme.Accent
+				elseif key then
+					keyText.Text = key.Name
+					keyText.TextColor3 = theme.Accent
+				else
+					keyText.Text = ""
+					keyText.TextColor3 = theme.TextDim
+				end
+			end,
+		})
+	end
 
 	local control = { Instance = button }
+	if keybind then
+		control.SetKeybind = function(selfOrKey, maybeKey)
+			if selfOrKey == control then
+				keybind.set(maybeKey)
+			else
+				keybind.set(selfOrKey)
+			end
+		end
+		control.GetKeybind = function()
+			return keybind.get()
+		end
+		control.ClearKeybind = function()
+			keybind.clear()
+		end
+	end
 	function control.SetText(selfOrText, maybeText)
 		if selfOrText == control then
 			label.Text = tostring(maybeText)
@@ -1124,6 +1511,244 @@ function Card:SetTitle(title)
 end
 
 --------------------------------------------------------------------------------
+-- Panels
+--------------------------------------------------------------------------------
+
+local Panel = {}
+Panel.__index = Panel
+
+local PANEL_HEADER_HEIGHT = 28
+
+local function createPanel(ctx, parent, config)
+	local theme = ctx.theme
+	local height = type(config.Height) == "number" and math.max(config.Height, 80) or 170
+
+	local frame = create("Frame", {
+		Size = UDim2.new(1, 0, 0, height),
+		BackgroundColor3 = theme.Surface,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		LayoutOrder = config.LayoutOrder or 0,
+		Parent = parent,
+	})
+	if type(config.Width) == "number" then
+		frame.Size = UDim2.fromOffset(math.max(config.Width, 120), height)
+	end
+	corner(frame, theme.Corner)
+
+	local header = create("Frame", {
+		Size = UDim2.new(1, 0, 0, PANEL_HEADER_HEIGHT),
+		BackgroundColor3 = theme.SurfaceAlt,
+		BorderSizePixel = 0,
+		Parent = frame,
+	})
+	corner(header, theme.Corner)
+
+	create("Frame", {
+		Size = UDim2.new(1, 0, 0, 1),
+		Position = UDim2.new(0, 0, 1, -1),
+		BackgroundColor3 = theme.Accent,
+		BackgroundTransparency = 0.35,
+		BorderSizePixel = 0,
+		Parent = header,
+	})
+
+	local titleLabel = makeLabel(theme, {
+		Text = config.Title or config.Text or "Panel",
+		Position = UDim2.fromOffset(10, 0),
+		Size = UDim2.new(1, -28, 1, 0),
+		TextSize = 12,
+		Font = theme.FontMedium,
+		TextColor3 = theme.Text,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = header,
+	})
+
+	local body = create("ScrollingFrame", {
+		Position = UDim2.fromOffset(0, PANEL_HEADER_HEIGHT),
+		Size = UDim2.new(1, 0, 1, -PANEL_HEADER_HEIGHT),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		ScrollBarThickness = 2,
+		ScrollBarImageColor3 = theme.Border,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.new(0, 0, 0, 0),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		Parent = frame,
+	})
+	local bodyLayout = create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Vertical,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 8),
+	})
+	bodyLayout.Parent = body
+	addPadding(body, 10, 10, 8, 20)
+
+	local panel = setmetatable({
+		Instance = frame,
+		Header = header,
+		Body = body,
+		TitleLabel = titleLabel,
+		_ctx = ctx,
+		_order = 0,
+		_config = config,
+	}, Panel)
+
+	-- Bottom-right arrow. Drag it to resize this panel independently.
+	if config.Resizable ~= false then
+		local grip = create("TextButton", {
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, 0, 1, 0),
+			Size = UDim2.fromOffset(18, 18),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Text = "",
+			AutoButtonColor = false,
+			Parent = frame,
+		})
+
+		local arrow = makeLabel(theme, {
+			Text = ">",
+			Size = UDim2.fromScale(1, 1),
+			TextSize = 14,
+			Font = theme.FontBold,
+			Rotation = 45,
+			TextColor3 = theme.TextDim,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			TextYAlignment = Enum.TextYAlignment.Center,
+			Parent = grip,
+		})
+
+		local resizing = false
+		local startMouse
+		local startSize
+
+		grip.MouseEnter:Connect(function()
+			tween(arrow, { TextColor3 = theme.Accent }, 0.12):Play()
+		end)
+		grip.MouseLeave:Connect(function()
+			if not resizing then
+				tween(arrow, { TextColor3 = theme.TextDim }, 0.12):Play()
+			end
+		end)
+
+		grip.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
+				resizing = true
+				startMouse = UserInputService:GetMouseLocation()
+				startSize = frame.AbsoluteSize
+				arrow.TextColor3 = theme.Accent
+			end
+		end)
+
+		ctx.connect(UserInputService.InputChanged, function(input)
+			if not resizing then
+				return
+			end
+			if input.UserInputType ~= Enum.UserInputType.MouseMovement
+				and input.UserInputType ~= Enum.UserInputType.Touch
+			then
+				return
+			end
+
+			local scale = ctx.getScale and ctx.getScale() or 1
+			scale = math.max(scale, 0.01)
+
+			local mouse = UserInputService:GetMouseLocation()
+			local deltaX = (mouse.X - startMouse.X) / scale
+			local deltaY = (mouse.Y - startMouse.Y) / scale
+
+			local minWidth = config.MinWidth or 160
+			local minHeight = config.MinHeight or 80
+			local maxWidth = config.MaxWidth or (parent.AbsoluteSize.X / scale)
+			local maxHeight = config.MaxHeight or 900
+
+			local width = math.clamp(startSize.X / scale + deltaX, minWidth, math.max(minWidth, maxWidth))
+			local newHeight = math.clamp(startSize.Y / scale + deltaY, minHeight, maxHeight)
+			frame.Size = UDim2.fromOffset(width, newHeight)
+		end)
+
+		ctx.connect(UserInputService.InputEnded, function(input)
+			if not resizing then
+				return
+			end
+			if input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
+				resizing = false
+				arrow.TextColor3 = theme.TextDim
+			end
+		end)
+	end
+
+	return panel
+end
+
+function Panel:_build(builder, config)
+	config = config or {}
+	if config.Keybind == nil then
+		config.Keybind = true
+	end
+	self._order += 1
+	config.LayoutOrder = self._order
+	return builder(self._ctx, self.Body, config)
+end
+
+function Panel:Toggle(config)
+	return self:_build(buildToggle, config)
+end
+
+function Panel:Slider(config)
+	return self:_build(buildSlider, config)
+end
+
+function Panel:Dropdown(config)
+	return self:_build(buildDropdown, config)
+end
+
+function Panel:Button(config)
+	return self:_build(buildButton, config)
+end
+
+function Panel:TextBox(config)
+	return self:_build(buildTextBox, config)
+end
+
+function Panel:Keybind(config)
+	return self:_build(buildKeybind, config)
+end
+
+function Panel:Label(config)
+	return self:_build(buildLabel, config)
+end
+
+function Panel:Divider()
+	return self:_build(buildDivider, {})
+end
+
+function Panel:Space(height)
+	return self:_build(buildSpacer, { Height = height })
+end
+
+function Panel:SetTitle(title)
+	self.TitleLabel.Text = tostring(title)
+end
+
+function Panel:SetSize(width, height)
+	local current = self.Instance.Size
+	local x = width and UDim.new(0, math.max(width, 120)) or current.X
+	local y = height and UDim.new(0, math.max(height, 80)) or current.Y
+	self.Instance.Size = UDim2.new(x.Scale, x.Offset, y.Scale, y.Offset)
+end
+
+function Panel:ResetSize()
+	self.Instance.Size = UDim2.new(1, 0, 0, math.max(self._config.Height or 170, 80))
+end
+
+--------------------------------------------------------------------------------
 -- Tabs
 --------------------------------------------------------------------------------
 
@@ -1142,6 +1767,49 @@ function Tab:Card(config)
 	end
 	self._columnCounts[column] += 1
 	return createCard(self._ctx, self._columns[column], config.Title or "Section")
+end
+
+function Tab:_ensurePanelArea()
+	if self._panelArea then
+		return self._panelArea
+	end
+	local area = create("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		LayoutOrder = 2,
+		Parent = self._layout,
+	})
+	local layout = create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Vertical,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 10),
+	})
+	layout.Parent = area
+	self._panelArea = area
+	return area
+end
+
+-- A separate miniature panel with its own controls and a bottom-right
+-- resize arrow. Pass Column = 1 or 2 to nest it inside a card column.
+function Tab:Panel(config)
+	if type(config) == "string" then
+		config = { Title = config }
+	end
+	config = config or {}
+	self._panelOrder += 1
+	config.LayoutOrder = self._panelOrder
+
+	local column = config.Column
+	local parent
+	if column == 1 or column == 2 then
+		parent = self._columns[column]
+		self._columnCounts[column] += 1
+	else
+		parent = self:_ensurePanelArea()
+	end
+	return createPanel(self._ctx, parent, config)
 end
 
 function Tab:GetName()
@@ -1320,14 +1988,30 @@ function Window:Tab(name)
 		Parent = self._root,
 	})
 
-	local columns = create("Frame", {
+	local layout = create("Frame", {
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Parent = content,
 	})
-	addPadding(columns, 12, 12, 10, 10)
+	addPadding(layout, 12, 12, 10, 10)
+
+	local layoutStack = create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Vertical,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 10),
+	})
+	layoutStack.Parent = layout
+
+	local columns = create("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		LayoutOrder = 1,
+		Parent = layout,
+	})
 
 	local columnsLayout = create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
@@ -1357,9 +2041,9 @@ function Window:Tab(name)
 	end
 
 	local function updateCanvas()
-		content.CanvasSize = UDim2.new(0, 0, 0, columns.AbsoluteSize.Y)
+		content.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteSize.Y)
 	end
-	self._ctx.connect(columns:GetPropertyChangedSignal("AbsoluteSize"), updateCanvas)
+	self._ctx.connect(layout:GetPropertyChangedSignal("AbsoluteSize"), updateCanvas)
 	task.defer(updateCanvas)
 
 	local tabFrame = create("Frame", {
@@ -1408,6 +2092,9 @@ function Window:Tab(name)
 		Content = content,
 		_columns = columnFrames,
 		_columnCounts = { 0, 0 },
+		_layout = layout,
+		_panelArea = nil,
+		_panelOrder = 0,
 		_ctx = self._ctx,
 		_tabFrame = tabFrame,
 		_button = button,
@@ -1625,6 +2312,8 @@ function SeroUi.CreateWindow(config)
 		_popups = {},
 		_connections = {},
 		_flagSignals = {},
+		_keybinds = {},
+		_keybindListening = false,
 		_destroyed = false,
 		_minimized = false,
 		_size = size,
@@ -1686,11 +2375,42 @@ function SeroUi.CreateWindow(config)
 			table.insert(self._connections, connection)
 			return connection
 		end,
+		getScale = function()
+			return uiScale.Scale
+		end,
+		addKeybind = function(key, binding)
+			local existing = self._keybinds[key]
+			if existing and existing ~= binding and existing.clear then
+				existing.clear()
+			end
+			self._keybinds[key] = binding
+		end,
+		removeKeybind = function(key, binding)
+			if key and self._keybinds[key] == binding then
+				self._keybinds[key] = nil
+			end
+		end,
+		setKeyListening = function(value)
+			self._keybindListening = value == true
+		end,
 	}
 
 	self._ctx = ctx
 	self._gui = screenGui
 	self._root = root
+
+	ctx.connect(UserInputService.InputBegan, function(input)
+		if input.UserInputType ~= Enum.UserInputType.Keyboard or self._keybindListening then
+			return
+		end
+		if UserInputService:GetFocusedTextBox() then
+			return
+		end
+		local binding = self._keybinds[input.KeyCode]
+		if binding then
+			binding.activate()
+		end
+	end)
 
 	local topbar = create("Frame", {
 		Name = "Topbar",
