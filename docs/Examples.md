@@ -105,7 +105,7 @@ extra:Slider({ Text = "FOV", Min = 50, Max = 120, Default = 70 })
 
 ## Detached panels outside the window
 
-`window:DetachedPanel` creates a panel that floats on its own, separate from the window and its tabs. It stays visible when the window is minimized or hidden, and keybinds still fire.
+`window:DetachedPanel` creates a panel that floats on its own, separate from the window and its tabs. It stays visible when the window is minimized, and keybinds still fire.
 
 ```lua
 local hud = window:DetachedPanel({
@@ -132,7 +132,7 @@ hud:SetPosition(Vector2.new(300, 80))
 -- hud:Destroy()
 ```
 
-Drag the header to move it and the bottom-right arrow to resize it. Pass `Closable = false` to keep the header but remove the close button, or `Draggable = false` to pin it in place. `window:FloatingPanel` and `window:MiniPanel` are aliases for the same method.
+Drag the header to move it and the bottom-right arrow to resize it. Pass `Closable = false` to keep the header but remove the close button, or `Draggable = false` to pin it in place. `window:FloatingPanel` and `window:MiniPanel` are aliases for the same method, and `hud:SetDraggable(bool)` toggles dragging at runtime.
 
 ## Live camera FOV
 

@@ -50,7 +50,7 @@ Creates a tab and its button. Returns a `Tab`. The first tab is selected automat
 
 #### `window:DetachedPanel(config)`
 
-Creates a mini panel that floats outside the window, parented to the window's `ScreenGui` instead of a tab. It keeps working while the window is minimized or hidden. Aliases: `window:FloatingPanel` and `window:MiniPanel`.
+Creates a mini panel that floats outside the window, parented to the window's `ScreenGui` instead of a tab. It stays visible while the window is minimized, and its keybinds keep working even while the window is hidden. Drag the header or its two-line grip to move it. Aliases: `window:FloatingPanel` and `window:MiniPanel`.
 
 ```lua
 local hud = window:DetachedPanel({
@@ -75,7 +75,7 @@ hud:Button({ Text = "Reset", Callback = function() end })
 | `OnClose` | `function?` | hides panel | Called when the close button is pressed. |
 | `ZIndex` | `number` | `8` | Draw order inside the screen GUI. |
 
-Detached panels return the same `Panel` object as `tab:Panel`, including all control builders, `SetSize`, `ResetSize`, the resize arrow, and right-click keybinds. Use `SetPosition`, `SetVisible`, `IsVisible`, and `Destroy` to manage them.
+Detached panels return the same `Panel` object as `tab:Panel`, including all control builders, `SetSize`, `ResetSize`, the resize arrow, and right-click keybinds. Drag the header (or its two-line grip) to move the panel. `SetPosition`, `SetVisible`, `IsVisible`, `SetDraggable`, `IsDraggable`, and `Destroy` manage it from code.
 
 #### `window:SelectTab(target)`
 
@@ -233,6 +233,8 @@ Panels expose the same control builders as cards:
 | `panel:SetPosition(x, y)` | `nil` |
 | `panel:SetVisible(visible)` | `nil` |
 | `panel:IsVisible()` | `boolean` |
+| `panel:SetDraggable(enabled)` | `nil` |
+| `panel:IsDraggable()` | `boolean` |
 | `panel:Destroy()` | `nil` |
 
 `SetSize` accepts either value; pass `nil` to leave a dimension unchanged. `ResetSize` restores the initial size. `SetPosition` accepts a `Vector2`, a `UDim2`, or an `x, y` pair. These methods are mainly useful on detached panels.

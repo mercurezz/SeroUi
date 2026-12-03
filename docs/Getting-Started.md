@@ -125,7 +125,7 @@ Panels support every card control: `Toggle`, `Slider`, `Dropdown`, `TextBox`, `B
 
 ### Detached panels
 
-`window:DetachedPanel(config)` floats a panel outside the window instead of inside a tab. It is parented to the window's `ScreenGui`, so it stays on screen and keeps its keybinds working while the window is minimized or hidden. The header is draggable and the close button hides the panel.
+`window:DetachedPanel(config)` floats a panel outside the window instead of inside a tab. It is parented to the window's `ScreenGui`, so it stays on screen and keeps its keybinds working while the window is minimized. The header is draggable and the close button hides the panel.
 
 ```lua
 local hud = window:DetachedPanel({
@@ -145,7 +145,7 @@ hud:Button({
 })
 ```
 
-Detached panels take the same controls and resize arrow as tab panels. `window:FloatingPanel` and `window:MiniPanel` are aliases. Use `hud:SetPosition(x, y)`, `hud:SetVisible(bool)`, `hud:IsVisible()`, and `hud:Destroy()` to manage one from code. Pass `Draggable = false` or `Closable = false` to remove the header drag or close button.
+Detached panels take the same controls and resize arrow as tab panels. Drag the header, or the two short grip lines at its left edge, to move the panel. `window:FloatingPanel` and `window:MiniPanel` are aliases. Use `hud:SetPosition(x, y)`, `hud:SetDraggable(bool)`, `hud:SetVisible(bool)`, `hud:IsVisible()`, and `hud:Destroy()` to manage one from code. Pass `Draggable = false` or `Closable = false` to remove the header drag or close button.
 
 ### Right-click keybinds
 

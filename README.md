@@ -121,8 +121,8 @@ combat:Button({
 
 -- Right-click any toggle or button in a panel to assign a key to it.
 
--- Detached panels float outside the window, so they keep working while the
--- window is minimized or hidden. They are draggable and closable by default.
+-- Detached panels float outside the window. They stay visible when the
+-- window is minimized and their keybinds keep working.
 local hud = window:DetachedPanel({ Title = "Quick Actions", Width = 260, Height = 200 })
 hud:Toggle({ Text = "Aim Assist", Default = true })
 hud:Slider({ Text = "Smoothing", Min = 0, Max = 100, Default = 45, Suffix = "%" })

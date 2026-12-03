@@ -1571,24 +1571,51 @@ local function createPanel(ctx, parent, config, options)
 		Parent = header,
 	})
 
-	local dragArea
-	local titleParent = header
+	local dragArea = create("TextButton", {
+		Size = UDim2.new(1, closable and -28 or 0, 1, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Text = "",
+		AutoButtonColor = false,
+		Parent = header,
+	})
+	local titleParent = dragArea
+
+	local grip
+	local gripLines = {}
 	if draggable then
-		dragArea = create("TextButton", {
-			Size = UDim2.new(1, closable and -28 or 0, 1, 0),
+		grip = create("Frame", {
+			Position = UDim2.fromOffset(9, 0),
+			Size = UDim2.fromOffset(8, PANEL_HEADER_HEIGHT),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
-			Text = "",
-			AutoButtonColor = false,
 			Parent = header,
 		})
-		titleParent = dragArea
+		for _, y in ipairs({ 11, 15 }) do
+			gripLines[#gripLines + 1] = create("Frame", {
+				Position = UDim2.fromOffset(0, y),
+				Size = UDim2.fromOffset(8, 1),
+				BackgroundColor3 = theme.TextDim,
+				BorderSizePixel = 0,
+				Parent = grip,
+			})
+		end
+		dragArea.MouseEnter:Connect(function()
+			for _, line in ipairs(gripLines) do
+				tween(line, { BackgroundColor3 = theme.Accent }, 0.12):Play()
+			end
+		end)
+		dragArea.MouseLeave:Connect(function()
+			for _, line in ipairs(gripLines) do
+				tween(line, { BackgroundColor3 = theme.TextDim }, 0.12):Play()
+			end
+		end)
 	end
 
 	local titleLabel = makeLabel(theme, {
 		Text = config.Title or config.Text or "Panel",
-		Position = UDim2.fromOffset(10, 0),
-		Size = UDim2.new(1, draggable and -12 or (closable and -34 or -20), 1, 0),
+		Position = UDim2.fromOffset(draggable and 22 or 10, 0),
+		Size = UDim2.new(1, draggable and -24 or (closable and -34 or -20), 1, 0),
 		TextSize = 12,
 		Font = theme.FontMedium,
 		TextColor3 = theme.Text,
@@ -1656,25 +1683,34 @@ local function createPanel(ctx, parent, config, options)
 		Header = header,
 		Body = body,
 		TitleLabel = titleLabel,
+		DragArea = dragArea,
+		Grip = grip,
 		_ctx = ctx,
 		_order = 0,
 		_config = config,
 		_floating = floating,
+		_draggable = draggable,
 		_resetSize = frame.Size,
 	}, Panel)
 
-	if draggable and dragArea then
+	if dragArea then
 		local dragging = false
 		local dragStart
 		local startPosition
 
 		dragArea.InputBegan:Connect(function(input)
+			if not panel._draggable then
+				return
+			end
 			if input.UserInputType == Enum.UserInputType.MouseButton1
 				or input.UserInputType == Enum.UserInputType.Touch
 			then
 				dragging = true
 				dragStart = UserInputService:GetMouseLocation()
 				startPosition = Vector2.new(frame.Position.X.Offset, frame.Position.Y.Offset)
+				if floating then
+					frame.ZIndex = 30
+				end
 			end
 		end)
 
@@ -1891,6 +1927,20 @@ end
 
 function Panel:IsVisible()
 	return self.Instance.Visible
+end
+
+function Panel:SetDraggable(enabled)
+	if not self._floating then
+		return
+	end
+	self._draggable = enabled ~= false
+	if self.Grip then
+		self.Grip.Visible = self._draggable
+	end
+end
+
+function Panel:IsDraggable()
+	return self._draggable == true
 end
 
 function Panel:Destroy()

@@ -12,7 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Bottom-right resize arrow on panels, with scrollable panel bodies and optional column nesting
 - Right-click keybind menu for panel toggles and buttons, plus `SetKeybind`, `GetKeybind`, and `ClearKeybind`
 - Bound keys appear on the control and stay active while the window is hidden
-- Detached panels via `window:DetachedPanel` that float outside the window, stay visible when it is minimized or hidden, and can be dragged, closed, and resized
+- Detached panels via `window:DetachedPanel` that float outside the window, stay visible when the window is minimized, and can be dragged, closed, and resized
+- Detached panel header drag with a two-line grip, click-to-front ordering, and `SetDraggable`/`IsDraggable`
 
 ### Changed
 
