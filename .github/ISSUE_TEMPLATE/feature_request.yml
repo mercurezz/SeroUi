@@ -1,0 +1,61 @@
+name: Feature request
+description: Suggest a component, theme option, or improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. Please describe the use case, not only the solution.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      placeholder: I need a way to group controls without a card header...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Show the API you would like to call.
+      placeholder: |
+        card:ColorPicker({
+            Text = "Accent",
+            Default = Color3.fromRGB(58, 224, 200),
+        })
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      placeholder: I currently rebuild the window to change colors.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - New component
+        - Existing component
+        - Theming
+        - Layout
+        - Notifications
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and discussions
+          required: true
+        - label: This request is for the UI library, not game-specific functionality
+          required: true

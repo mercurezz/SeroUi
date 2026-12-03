@@ -1,0 +1,11 @@
+{
+  "name": "SeroUi",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "SeroUi": {
+        "$path": "src/SeroUi.lua"
+      }
+    }
+  }
+}

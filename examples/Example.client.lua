@@ -1,0 +1,272 @@
+--[[
+	SeroUi example
+	Place SeroUi.lua in ReplicatedStorage as a ModuleScript named "SeroUi",
+	then put this script in StarterPlayer > StarterPlayerScripts.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SeroUi = require(ReplicatedStorage:WaitForChild("SeroUi"))
+
+local window = SeroUi.CreateWindow({
+	Title = "SeroUi",
+	Subtitle = "v" .. SeroUi.Version,
+	Size = Vector2.new(850, 680),
+	ToggleKey = Enum.KeyCode.RightShift,
+	-- Recolor any part of the interface with a partial theme:
+	-- Theme = {
+	--     Accent = Color3.fromRGB(122, 162, 247),
+	--     Background = Color3.fromRGB(15, 17, 26),
+	--     Surface = Color3.fromRGB(24, 26, 38),
+	-- },
+	OnClose = function()
+		print("[SeroUi] window closed")
+	end,
+})
+
+--------------------------------------------------------------------------------
+-- Tabs
+--------------------------------------------------------------------------------
+
+local general = window:Tab("General")
+local visuals = window:Tab("Visuals")
+local interface = window:Tab("Interface")
+local input = window:Tab("Input")
+local about = window:Tab("About")
+
+--------------------------------------------------------------------------------
+-- General
+--------------------------------------------------------------------------------
+
+local profile = general:Card("Profile")
+
+profile:Toggle({
+	Text = "Enabled",
+	Default = true,
+	Callback = function(value)
+		print("[Demo] enabled:", value)
+	end,
+})
+
+profile:Slider({
+	Text = "Volume",
+	Min = 0,
+	Max = 100,
+	Default = 65,
+	Suffix = "%",
+	Callback = function(value)
+		print("[Demo] volume:", value)
+	end,
+})
+
+profile:Dropdown({
+	Text = "Language",
+	Options = { "English", "German", "French", "Japanese" },
+	Default = "English",
+	Callback = function(value)
+		print("[Demo] language:", value)
+	end,
+})
+
+profile:TextBox({
+	Text = "Display Name",
+	Placeholder = "Enter a name",
+	Default = "Player",
+	Callback = function(text)
+		print("[Demo] display name:", text)
+	end,
+})
+
+profile:Button({
+	Text = "Apply Changes",
+	Callback = function()
+		window:Notify({
+			Title = "Settings applied",
+			Text = "Your preferences were updated.",
+		})
+	end,
+})
+
+profile:Divider()
+profile:Label({
+	Text = "Every control writes to window.Flags. Use OnFlagChanged to react to changes without callbacks.",
+})
+
+local startup = general:Card("Startup")
+
+startup:Toggle({ Text = "Open on join", Default = true })
+startup:Toggle({ Text = "Remember window position", Default = false })
+startup:Slider({
+	Text = "Fade In",
+	Min = 0,
+	Max = 1000,
+	Default = 250,
+	Step = 50,
+	Suffix = " ms",
+})
+startup:Slider({
+	Text = "Smoothing",
+	Min = 0,
+	Max = 100,
+	Default = 75,
+	Suffix = "%",
+})
+startup:Dropdown({
+	Text = "Startup Tab",
+	Options = { "General", "Visuals", "Interface", "Input" },
+	Default = "General",
+})
+
+--------------------------------------------------------------------------------
+-- Visuals
+--------------------------------------------------------------------------------
+
+local display = visuals:Card("Display")
+
+display:Toggle({ Text = "Show FPS", Default = true })
+display:Toggle({ Text = "Show Ping", Default = true })
+display:Toggle({ Text = "Show Clock", Default = false })
+display:Slider({
+	Text = "HUD Scale",
+	Min = 50,
+	Max = 150,
+	Default = 100,
+	Suffix = "%",
+})
+display:Slider({
+	Text = "Background Opacity",
+	Min = 0,
+	Max = 100,
+	Default = 40,
+	Suffix = "%",
+})
+
+local effects = visuals:Card("Effects")
+
+effects:Toggle({ Text = "Blur", Default = true })
+effects:Slider({
+	Text = "Blur Strength",
+	Min = 0,
+	Max = 24,
+	Default = 8,
+})
+effects:Dropdown({
+	Text = "Color Mode",
+	Options = { "Dark", "Darker", "Midnight" },
+	Default = "Dark",
+})
+effects:Dropdown({
+	Text = "Accent",
+	Options = { "Teal", "Cyan", "Mint" },
+	Default = "Teal",
+})
+
+--------------------------------------------------------------------------------
+-- Interface
+--------------------------------------------------------------------------------
+
+local layout = interface:Card("Layout")
+
+layout:Dropdown({
+	Text = "Density",
+	Options = { "Compact", "Comfortable", "Spacious" },
+	Default = "Comfortable",
+})
+layout:Toggle({ Text = "Two columns", Default = true })
+layout:Toggle({ Text = "Show descriptions", Default = false })
+
+local feedback = interface:Section("Feedback")
+
+feedback:Toggle({ Text = "Notifications", Default = true })
+feedback:Slider({
+	Text = "Notification Duration",
+	Min = 1,
+	Max = 10,
+	Default = 4,
+	Step = 0.5,
+	Suffix = " s",
+})
+feedback:Button({
+	Text = "Preview Notification",
+	Callback = function()
+		window:Notify({
+			Title = "Preview",
+			Text = "This is what a notification looks like.",
+			Duration = 3,
+		})
+	end,
+})
+
+--------------------------------------------------------------------------------
+-- Input
+--------------------------------------------------------------------------------
+
+local keys = input:Card("Keybinds")
+
+keys:Keybind({ Text = "Toggle Menu", Default = Enum.KeyCode.RightShift })
+keys:Keybind({ Text = "Quick Save", Default = Enum.KeyCode.F5 })
+keys:Keybind({ Text = "Quick Load", Default = Enum.KeyCode.F9 })
+
+local mouse = input:Card("Mouse")
+
+mouse:Slider({
+	Text = "Sensitivity",
+	Min = 0,
+	Max = 100,
+	Default = 50,
+	Suffix = "%",
+})
+mouse:Toggle({ Text = "Invert Y", Default = false })
+
+--------------------------------------------------------------------------------
+-- About
+--------------------------------------------------------------------------------
+
+local aboutCard = about:Card("SeroUi")
+
+aboutCard:Label({
+	Text = "A minimal, dark UI library for Roblox with tabs, cards, toggles, sliders, dropdowns, inputs, and notifications.",
+})
+aboutCard:Divider()
+aboutCard:Label({ Text = "Version " .. SeroUi.Version })
+aboutCard:Button({
+	Text = "Print Flags",
+	Callback = function()
+		for key, value in pairs(window.Flags) do
+			print(("[Flags] %s = %s"):format(key, tostring(value)))
+		end
+		window:Notify({
+			Title = "Flags printed",
+			Text = "Check the output window.",
+		})
+	end,
+})
+aboutCard:Button({
+	Text = "Close Window",
+	Callback = function()
+		window:Destroy()
+	end,
+})
+
+local tips = about:Card("Tips")
+
+tips:Label({
+	Text = "Drag the title bar to move the window. Press Right Shift to hide or show it. Click a dropdown to open it, then press Escape to close it.",
+})
+tips:Divider()
+tips:Label({
+	Text = "Call window:SelectTab(\"Visuals\") at any time to switch tabs from code.",
+})
+
+--------------------------------------------------------------------------------
+-- Flags
+--------------------------------------------------------------------------------
+
+window:OnFlagChanged("enabled", function(value)
+	print("[Flags] enabled changed to", value)
+end)
+
+window:Notify({
+	Title = "SeroUi loaded",
+	Text = "Press Right Shift to toggle the window.",
+	Duration = 5,
+})

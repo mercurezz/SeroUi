@@ -1,0 +1,35 @@
+# Roblox model and place files
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxm.lock
+*.rbxmx.lock
+*.rbxlx.bak
+*.rbxl.bak
+*.rbxm.bak
+*.rbxmx.bak
+
+# Rojo
+sourcemap.json
+
+# Wally
+Packages/
+ServerPackages/
+DevPackages/
+wally.lock
+
+# Editors
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
